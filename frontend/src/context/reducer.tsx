@@ -58,7 +58,7 @@ export const initialState: State = {
     initiationStage: 0,
     isInitialBoot: true,
     transitionLabel: "",
-    isCRTEnabled: true,
+    isCRTEnabled: false,
     themeColor: "blue",
     recycledItems: [...filesJSON.recycleBin],
     isClippyMinimised: typeof window !== "undefined" && sessionStorage.getItem("isClippyMinimised") === "true",

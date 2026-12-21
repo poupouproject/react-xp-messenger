@@ -11,7 +11,7 @@ const Setting = () => {
     const zoomRangeRef = useRef<HTMLInputElement | null>(null);
     
     const [selectedWallpaper, setSelectedWallpaper] = useState(wallpaper);
-    const [enableCRT, setEnableCRT] = useState(true);
+    const [enableCRT, setEnableCRT] = useState(false);
     const [selectedThemeColor, setSelectedThemeColor] = useState<themeColor>("blue");
     const [selectedTab, setSelectedTab] = useState<string | undefined>("desktop");
     const [zoomValue, setZoomValue] = useState(10);
@@ -200,7 +200,7 @@ const Setting = () => {
                                     <div className={`${styles.inputGroup} border-gray-300 border rounded-md p-3 relative flex-1`}>
                                         <label htmlFor="image-quality" className="absolute px-1 top-0 left-2">Image Quality</label>
                                         <div className={`${styles.selectField} mt-2`}>
-                                            <select className="w-full pl-2 pt-0.5" onChange={(e) => setEnableCRT(!!Number(e.currentTarget.value))}>
+                                            <select className="w-full pl-2 pt-0.5" value={enableCRT ? "1" : "0"} onChange={(e) => setEnableCRT(!!Number(e.currentTarget.value))}>
                                                 <option value="1">CRT Scanlines</option>
                                                 <option value="0">No Scanlines</option>
                                             </select>

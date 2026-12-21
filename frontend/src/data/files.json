@@ -50,6 +50,13 @@
             }
         ],
         [
+            "winMessenger",
+            {
+                "top": 470,
+                "left": 5
+            }
+        ],
+        [
             "recycleBin",
             {
                 "bottom": 5,

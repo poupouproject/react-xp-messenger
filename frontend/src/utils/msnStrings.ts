@@ -37,7 +37,7 @@ export const t = {
     toolNext: "Suivante",
     toolSearch: "Rechercher",
     to: "À :",
-    search: "Rechercher dans la conversation…",
+    search: "Tapez ici pour rechercher dans les conversations…",
     sessions: "Sessions",
     hits: (count: number) => `${count} résultat(s)`,
     session: (date: string, index: number, total: number) => `Session du ${date} (${index}/${total})`,
@@ -55,4 +55,6 @@ export const t = {
     unknownDate: "Date inconnue",
     pickConversation: "Conversation introuvable : rouvrez l'historique.",
     loadingFile: "Lecture du fichier…",
+    pickSession: "Choisir une session",
+    unavailable: "Non disponible dans un historique archivé",
 };

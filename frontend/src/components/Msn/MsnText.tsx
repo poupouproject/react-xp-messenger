@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { EMOTICON_PATTERN, emoticonByCode } from "../../utils/msnEmoticons";
+import { parsePlusCodes } from "../../utils/msnPlus";
 import styles from "./MsnText.module.scss";
 import type { MsnEmoticon } from "../../utils/msnEmoticons";
 import type { ReactNode } from "react";
@@ -36,22 +37,28 @@ interface MsnTextProps {
     query?: string;
 }
 
-// Message text with MSN emoticons turned into their pictures and search hits marked
-const MsnText = ({ text, query = "" }: MsnTextProps) => {
+// One run of text: MSN emoticons turned into their pictures, search hits marked
+const renderRun = (text: string, query: string, keyPrefix: string): ReactNode[] => {
     const parts: ReactNode[] = [];
     let cursor = 0;
 
     for (const match of text.matchAll(EMOTICON_PATTERN)) {
         const emoticon = emoticonByCode.get(match[0].toLowerCase());
         if (!emoticon) continue;
-        const start = match.index ?? 0;
-        if (start > cursor) parts.push(<span key={`t${cursor}`}>{highlight(text.slice(cursor, start), query)}</span>);
-        parts.push(<Emoticon key={`e${start}`} emoticon={emoticon} code={match[0]} />);
+        const start = match.index;
+        if (start > cursor) parts.push(<span key={`${keyPrefix}t${cursor}`}>{highlight(text.slice(cursor, start), query)}</span>);
+        parts.push(<Emoticon key={`${keyPrefix}e${start}`} emoticon={emoticon} code={match[0]} />);
         cursor = start + match[0].length;
     }
-    if (cursor < text.length) parts.push(<span key={`t${cursor}`}>{highlight(text.slice(cursor), query)}</span>);
+    if (cursor < text.length) parts.push(<span key={`${keyPrefix}t${cursor}`}>{highlight(text.slice(cursor), query)}</span>);
+    return parts;
+};
 
-    return <>{parts}</>;
+// Message or pseudo text: Messenger Plus! colour codes applied, then emoticons
+const MsnText = ({ text, query = "" }: MsnTextProps) => {
+    const segments = parsePlusCodes(text);
+    if (segments.length === 1 && !Object.keys(segments[0].style).length) return <>{renderRun(segments[0].text, query, "")}</>;
+    return <>{segments.map((segment, index) => <span key={index} style={segment.style}>{renderRun(segment.text, query, `${index}:`)}</span>)}</>;
 };
 
 export default MsnText;

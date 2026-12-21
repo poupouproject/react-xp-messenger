@@ -164,9 +164,10 @@
     min-height: 0;
 }
 
-// Fixed width so long addresses ellipsize instead of forcing a horizontal scrollbar
+// No intrinsic width (but the full panel's) so long pseudos ellipsize instead of forcing a horizontal scrollbar
 .groups {
-    width: 25rem;
+    width: 0;
+    min-width: 100%;
     padding: 0 0.2rem 0.4rem;
     overflow: hidden;
 }
@@ -227,23 +228,26 @@
     }
 }
 
-.contactName {
+.contactIcon {
+    flex-shrink: 0;
+    display: flex;
+}
+
+// Pseudo and status on one line, cut as a whole like in MSN 7.5
+.contactLine {
+    flex: 1;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-    flex-shrink: 1;
-    min-width: 0;
+    line-height: 1.9rem;
+}
+
+.contactName {
+    color: #000;
 }
 
 .status {
     color: #8896ae;
-    flex-shrink: 0;
-}
-
-.lastSeen {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    color: #4a5a78;
-    font-size: 1rem;
 }
 
 // ---- Bottom banner ----------------------------------------------------------

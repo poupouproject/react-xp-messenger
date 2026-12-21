@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useContext } from "../../../context/context";
 import { closeWindow, generateUniqueId, updateCurrentActiveWindow } from "../../../utils/general";
+import { stripEmoticons } from "../../../utils/msnEmoticons";
 import { formatDate, groupLetter, monthFormatter } from "../../../utils/msnFormat";
+import { stripPlusCodes } from "../../../utils/msnPlus";
 import { addLogFiles, clearLogs, contactLabel, contactSideOf, loadContact, useMsnStore } from "../../../utils/msnStore";
 import { t } from "../../../utils/msnStrings";
 import { AddBuddyIcon, Buddy, DefaultAvatar, InfoIcon } from "../../Msn/MsnIcons";
@@ -38,7 +40,7 @@ const Messenger = ({ id }: MessengerProps) => {
 
     const groups = useMemo(() => {
         const needle = filter.trim().toLowerCase();
-        const label = (contact: MsnContact) => contactLabel(store, contact);
+        const label = (contact: MsnContact) => stripEmoticons(stripPlusCodes(contactLabel(store, contact))).trim() || contact.name;
         const visible = (needle ? contacts.filter((contact) => `${contact.name} ${label(contact)}`.toLowerCase().includes(needle)) : [...contacts])
             .sort((a, b) => label(a).localeCompare(label(b), "fr", { sensitivity: "base" }));
         const byLetter = new Map<string, MsnContact[]>();
@@ -65,7 +67,7 @@ const Messenger = ({ id }: MessengerProps) => {
             active: true,
             history: [],
             forward: [],
-            title: `${contact.name} - ${t.conversation}`,
+            title: `${stripPlusCodes(contactLabel(store, contact))} - ${t.conversation}`,
             top: 40 + offset,
             left: 60 + offset,
             content: { contactId: contact.id },
@@ -162,17 +164,18 @@ const Messenger = ({ id }: MessengerProps) => {
                                                                 type="button"
                                                                 className={styles.contact}
                                                                 data-selected={contact.id === selectedId}
-                                                                title={log ? `${log.sides[contactSideOf(store, contact.id)].last} <${contact.name}>` : contact.name}
+                                                                title={log ? `${stripPlusCodes(log.sides[contactSideOf(store, contact.id)].last)} <${contact.name}>${log.last != null ? `\n${t.lastSeen(formatDate(log.last, monthFormatter))}` : ""}` : contact.name}
                                                                 onClick={() => setSelectedId(contact.id)}
                                                                 onDoubleClick={() => openConversation(contact)}
                                                                 onKeyDown={(event) => { if (event.key === "Enter") openConversation(contact); }}
                                                             >
-                                                                <Buddy status={load?.status === "ready" ? "online" : "offline"} />
-                                                                <span className={styles.contactName}><MsnText text={log ? (contactLabel(store, contact)) : contact.name} /></span>
-                                                                {log && <span className={styles.status}>{t.messagesCount(log.messageCount)}</span>}
-                                                                {load?.status === "loading" && <span className={styles.status}>{t.loading}</span>}
-                                                                {load?.status === "error" && <span className={styles.status}>{t.error}</span>}
-                                                                {log?.last != null && <em className={styles.lastSeen}>{t.lastSeen(formatDate(log.last, monthFormatter))}</em>}
+                                                                <span className={styles.contactIcon}><Buddy status={load?.status === "ready" ? "online" : "offline"} /></span>
+                                                                <span className={styles.contactLine}>
+                                                                    <span className={styles.contactName}><MsnText text={log ? contactLabel(store, contact) : contact.name} /></span>
+                                                                    {log && <span className={styles.status}> {t.messagesCount(log.messageCount)}</span>}
+                                                                    {load?.status === "loading" && <span className={styles.status}> {t.loading}</span>}
+                                                                    {load?.status === "error" && <span className={styles.status}> {t.error}</span>}
+                                                                </span>
                                                             </button>
                                                         </li>
                                                     );

@@ -3,14 +3,16 @@ import { useContext } from "../../../context/context";
 import { closeWindow } from "../../../utils/general";
 import { dayFormatter, formatDate, hueOf, shortDateFormatter, timeFormatter } from "../../../utils/msnFormat";
 import { searchMsnLog } from "../../../utils/msnLog";
+import { stripPlusCodes } from "../../../utils/msnPlus";
 import { loadContact, ownerSideOf, toggleOwnerSwap, useMsnStore } from "../../../utils/msnStore";
 import { t } from "../../../utils/msnStrings";
-import { Buddy, DefaultAvatar, InfoIcon, ToolIcon } from "../../Msn/MsnIcons";
+import { ConversationIcon, DefaultAvatar, FlagIcon, FormatIcon, InfoIcon } from "../../Msn/MsnIcons";
 import MsnText from "../../Msn/MsnText";
 import WindowMenu from "../../WindowMenu/WindowMenu";
 import XPScrollbars from "../../XPScrollbars/XPScrollbars";
 import styles from "./MessengerChat.module.scss";
 import type { MsnEvent, MsnSession } from "../../../utils/msnLog";
+import type { ConversationIconName, FormatIconName } from "../../Msn/MsnIcons";
 import type { WindowMenuDef } from "../../WindowMenu/WindowMenu";
 import type { ReactNode } from "react";
 
@@ -31,6 +33,14 @@ const lastMessageOf = (session: MsnSession): MsnEvent | null => {
     }
     return null;
 };
+
+const CONVERSATION_TOOLS: [ConversationIconName, string][] = [
+    ["invite", "Inviter"], ["files", "Envoyer des fichiers"], ["webcam", "Webcam"], ["audio", "Audio"], ["activities", "Activités"], ["games", "Jeux"],
+];
+
+const FORMAT_TOOLS: [FormatIconName, string, boolean][] = [
+    ["smiley", "", true], ["wink", "Clins d'œil", true], ["background", "", true], ["gift", "", true], ["nudge", "", false],
+];
 
 const Conversation = ({ session, query, focusIndex }: ConversationProps) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
@@ -65,10 +75,9 @@ const Conversation = ({ session, query, focusIndex }: ConversationProps) => {
             const isSameSender = previous?.kind === "message" && previous.from === event.from && rows[rows.length - 1] !== undefined && (rows[rows.length - 1] as { key?: string }).key?.startsWith("n") !== true;
             if (!isSameSender) {
                 rows.push(
-                    <p key={`h${index}`} className={styles.sender}>
-                        <Buddy size={14} />
-                        <span className={styles.senderName}><MsnText text={event.from || "?"} /></span><span> {t.says} :</span>
-                        {event.time !== null && <small>({formatDate(event.time, timeFormatter)})</small>}
+                    <p key={`h${index}`} className={styles.sender} title={formatDate(event.time, shortDateFormatter)}>
+                        {event.time !== null && <small>({formatDate(event.time, timeFormatter)}) </small>}
+                        <MsnText text={event.from || "?"} /> {t.says} :
                     </p>
                 );
             }
@@ -82,7 +91,7 @@ const Conversation = ({ session, query, focusIndex }: ConversationProps) => {
                 : (event.kind === "leave") ? t.left
                     : (event.kind === "invitation") ? t.invitation : t.invitationResponse;
             const detail = (event.kind === "invitation" || event.kind === "invitationResponse") && event.text ? ` — ${event.text}` : "";
-            rows.push(<p key={index} data-event={index} className={styles.system}>{event.from || "?"} {label}{detail}</p>);
+            rows.push(<p key={index} data-event={index} className={styles.system}><MsnText text={event.from || "?"} /> {label}{detail}</p>);
         }
         previous = event;
     });
@@ -90,12 +99,13 @@ const Conversation = ({ session, query, focusIndex }: ConversationProps) => {
     return <div ref={containerRef} className={styles.conversationBody}>{rows}</div>;
 };
 
-// One conversation window: a single contact's history file, one session at a time
+// One conversation window, drawn after MSN Messenger 7.5: a single contact's
+// history file, one session at a time. The typing area is the search box.
 const MessengerChat = ({ id, content }: MessengerChatProps) => {
     const { currentWindows, dispatch } = useContext();
     const store = useMsnStore();
     const { contacts, loads } = store;
-    const searchRef = useRef<HTMLInputElement | null>(null);
+    const searchRef = useRef<HTMLTextAreaElement | null>(null);
 
     const contactId = (content as { contactId?: string } | undefined)?.contactId;
     const contact = contacts.find((item) => item.id === contactId) ?? null;
@@ -105,7 +115,8 @@ const MessengerChat = ({ id, content }: MessengerChatProps) => {
     const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null);
     const [focusIndex, setFocusIndex] = useState<number | null>(null);
     const [query, setQuery] = useState("");
-    const [isSessionsOpen, setIsSessionsOpen] = useState(true);
+    const [isHitsOpen, setIsHitsOpen] = useState(false);
+    const [isSessionsOpen, setIsSessionsOpen] = useState(false);
 
     useEffect(() => {
         if (contact) void loadContact(contact);
@@ -118,20 +129,34 @@ const MessengerChat = ({ id, content }: MessengerChatProps) => {
 
     const hits = useMemo(() => (log ? searchMsnLog(log, query) : []), [log, query]);
     const isSearching = query.trim().length >= 2;
+    const showHits = isSearching && isHitsOpen;
     const activeIndex = (log && activeSession) ? log.sessions.indexOf(activeSession) : 0;
+
+    const openSession = (sessionId: number, eventIndex: number | null = null) => {
+        setSelectedSessionId(sessionId);
+        setFocusIndex(eventIndex);
+        setIsSessionsOpen(false);
+        setIsHitsOpen(false);
+    };
 
     const stepSession = (delta: number) => {
         const next = log?.sessions[activeIndex + delta];
-        if (next) {
-            setSelectedSessionId(next.id);
-            setFocusIndex(null);
-        }
+        if (next) openSession(next.id);
     };
 
     const menus: WindowMenuDef[] = [
-        { label: t.menuFile, items: [{ label: t.exit, onClick: () => { if (id !== undefined) closeWindow(id, currentWindows, dispatch); } }] },
-        { label: "Édition", disabled: true },
-        { label: t.menuActions, items: [{ label: t.swapSides, onClick: () => { if (contactId) toggleOwnerSwap(contactId); } }] },
+        { label: t.menuFile, items: [
+            { label: t.sessions, onClick: () => setIsSessionsOpen(true), disabled: !log },
+            { separator: true },
+            { label: t.exit, onClick: () => { if (id !== undefined) closeWindow(id, currentWindows, dispatch); } },
+        ] },
+        { label: "Édition", items: [{ label: t.toolSearch, onClick: () => searchRef.current?.focus(), disabled: !log }] },
+        { label: t.menuActions, items: [
+            { label: t.toolPrevious, onClick: () => stepSession(-1), disabled: !log || activeIndex === 0 },
+            { label: t.toolNext, onClick: () => stepSession(1), disabled: !log || activeIndex === (log?.sessions.length ?? 1) - 1 },
+            { separator: true },
+            { label: t.swapSides, onClick: () => { if (contactId) toggleOwnerSwap(contactId); } },
+        ] },
         { label: t.menuTools, disabled: true },
         { label: t.menuHelp, disabled: true },
     ];
@@ -142,105 +167,126 @@ const MessengerChat = ({ id, content }: MessengerChatProps) => {
     const contactNick = activeSession?.nicks[contactSide] || log?.sides[contactSide].last || contact?.name || "";
     const ownerNick = activeSession?.nicks[ownerSide] || log?.sides[ownerSide].last || "";
     const lastMessage = activeSession ? lastMessageOf(activeSession) : null;
-    const showPanel = isSessionsOpen || isSearching;
 
     return (
         <div className={`${styles.chat} flex flex-col h-full`}>
             <WindowMenu menus={menus} />
 
+            {/* Period toolbar: decoration, nothing to invite or send in an archive */}
             <div className={styles.toolbar}>
-                <button type="button" onClick={() => setIsSessionsOpen((open) => !open)} data-active={isSessionsOpen} disabled={!log}><ToolIcon name="sessions" /><span>{t.toolSessions}</span></button>
-                <button type="button" onClick={() => stepSession(-1)} disabled={!log || activeIndex === 0}><ToolIcon name="previous" /><span>{t.toolPrevious}</span></button>
-                <button type="button" onClick={() => stepSession(1)} disabled={!log || activeIndex === (log?.sessions.length ?? 1) - 1}><ToolIcon name="next" /><span>{t.toolNext}</span></button>
-                <button type="button" onClick={() => searchRef.current?.focus()} disabled={!log}><ToolIcon name="search" /><span>{t.toolSearch}</span></button>
-                <img className={styles.logo} src="/icon__msn--large.png" width={32} height={32} alt="" />
+                {CONVERSATION_TOOLS.map(([icon, label]) => (
+                    <span key={icon} className={styles.tool} title={t.unavailable}><ConversationIcon name={icon} /><span>{label}</span></span>
+                ))}
+                <span className={styles.brand}>msn<FlagIcon /></span>
             </div>
 
             <div className={styles.body}>
-                {!contact && <p className={styles.placeholder}>{t.pickConversation}</p>}
-                {contact && load?.status === "loading" && <p className={styles.placeholder}>{t.loadingFile}</p>}
-                {load?.status === "error" && <p className={styles.placeholder}>{load.message}</p>}
-
-                {log && activeSession && (
-                    <>
+                <div className={styles.main}>
+                    <div className={styles.history}>
                         <div className={styles.toRow}>
                             <span>{t.to}</span>
-                            <strong title={contactNick}><MsnText text={contactNick} /></strong>
-                            <small>&lt;{contact?.name}&gt;</small>
+                            <strong title={stripPlusCodes(contactNick)}><MsnText text={contactNick} /></strong>
+                            {contact && <small>&lt;{contact.name}&gt;</small>}
                         </div>
 
-                        <div className={styles.notice}>
-                            <InfoIcon />
-                            <span>{t.session(formatDate(activeSession.start), activeIndex + 1, log.sessions.length)} · {t.readOnly}</span>
-                        </div>
-                        {log.repaired && <div className={styles.notice} data-warning="true"><InfoIcon /><span>{t.repaired}</span></div>}
+                        {!contact && <p className={styles.placeholder}>{t.pickConversation}</p>}
+                        {contact && load?.status === "loading" && <p className={styles.placeholder}>{t.loadingFile}</p>}
+                        {load?.status === "error" && <p className={styles.placeholder}>{load.message}</p>}
 
-                        <div className={styles.middle}>
-                            {showPanel && (
-                                <div className={styles.sessions}>
-                                    <h3>{isSearching ? t.hits(hits.length) : t.sessions}</h3>
-                                    <XPScrollbars className={styles.list} contentClassName="h-full">
-                                        {isSearching ? (
+                        {log && activeSession && (
+                            <>
+                                <div className={styles.notice}>
+                                    <InfoIcon size={14} />
+                                    <button type="button" className={styles.noticeText} onClick={() => setIsSessionsOpen((open) => !open)} title={t.pickSession}>
+                                        {showHits ? t.hits(hits.length) : t.session(formatDate(activeSession.start), activeIndex + 1, log.sessions.length)}
+                                    </button>
+                                    <span className={styles.noticeArrows}>
+                                        <button type="button" onClick={() => stepSession(-1)} disabled={activeIndex === 0} title={t.toolPrevious} aria-label={t.toolPrevious}><span data-dir="up" /></button>
+                                        <button type="button" onClick={() => stepSession(1)} disabled={activeIndex === log.sessions.length - 1} title={t.toolNext} aria-label={t.toolNext}><span data-dir="down" /></button>
+                                    </span>
+                                </div>
+                                {log.repaired && <div className={styles.notice} data-warning="true"><InfoIcon size={14} /><span>{t.repaired}</span></div>}
+
+                                {isSessionsOpen && (
+                                    <div className={styles.popup}>
+                                        <XPScrollbars className={styles.list} contentClassName="h-full">
                                             <ul>
-                                                {hits.map((hit, index) => (
-                                                    <li key={index}>
-                                                        <button type="button" className={styles.sessionItem} data-selected={hit.sessionId === activeSession.id && hit.eventIndex === focusIndex}
-                                                            onClick={() => { setSelectedSessionId(hit.sessionId); setFocusIndex(hit.eventIndex); }}>
-                                                            <small>{formatDate(hit.time, shortDateFormatter)} — {hit.from}</small>
-                                                            <span>{hit.snippet}</span>
-                                                        </button>
-                                                    </li>
-                                                ))}
-                                                {!hits.length && <li className={styles.muted}>{t.noMatch}</li>}
-                                            </ul>
-                                        ) : (
-                                            <ul>
-                                                {log.sessions.map((session) => (
+                                                {log.sessions.map((session, index) => (
                                                     <li key={session.id}>
-                                                        <button type="button" className={styles.sessionItem} data-selected={session.id === activeSession.id}
-                                                            onClick={() => { setSelectedSessionId(session.id); setFocusIndex(null); }}>
-                                                            <small>{formatDate(session.start, shortDateFormatter)}</small>
-                                                            <span>{session.messageCount} msg</span>
+                                                        <button type="button" className={styles.popupItem} data-selected={session.id === activeSession.id} onClick={() => openSession(session.id)}>
+                                                            <span>{index + 1}. {formatDate(session.start, shortDateFormatter)}</span>
+                                                            <small>{session.messageCount} msg</small>
                                                         </button>
                                                     </li>
                                                 ))}
                                             </ul>
-                                        )}
-                                    </XPScrollbars>
-                                </div>
-                            )}
+                                        </XPScrollbars>
+                                    </div>
+                                )}
 
-                            <div className={styles.history}>
                                 <XPScrollbars className={styles.list} contentClassName="h-full">
-                                    <Conversation key={`${contactId}:${activeSession.id}`} session={activeSession} query={query} focusIndex={focusIndex} />
+                                    {showHits ? (
+                                        <ul className={styles.hits}>
+                                            {hits.map((hit, index) => (
+                                                <li key={index}>
+                                                    <button type="button" className={styles.popupItem} onClick={() => openSession(hit.sessionId, hit.eventIndex)}>
+                                                        <small>{formatDate(hit.time, shortDateFormatter)} — <MsnText text={hit.from} /></small>
+                                                        <span><MsnText text={hit.snippet} query={query} /></span>
+                                                    </button>
+                                                </li>
+                                            ))}
+                                            {!hits.length && <li className={styles.muted}>{t.noMatch}</li>}
+                                        </ul>
+                                    ) : (
+                                        <Conversation key={`${contactId}:${activeSession.id}`} session={activeSession} query={query} focusIndex={focusIndex} />
+                                    )}
                                 </XPScrollbars>
-                            </div>
+                            </>
+                        )}
+                    </div>
 
-                            <div className={styles.avatars}>
-                                <div className={styles.avatarPanel}>
-                                    <div className={styles.avatarFrame}><DefaultAvatar hue={hueOf(contact?.name ?? contactNick)} className={styles.avatarImage} /></div>
-                                    <span className={styles.arrow} />
-                                </div>
-                                <p title={contactNick}><MsnText text={contactNick} /></p>
-                                <div className={styles.avatarPanel}>
-                                    <div className={styles.avatarFrame}><DefaultAvatar hue={210} className={styles.avatarImage} /></div>
-                                    <span className={styles.arrow} />
-                                </div>
-                                <p title={ownerNick}>{t.me}</p>
-                            </div>
+                    <div className={styles.compose}>
+                        <div className={styles.formatBar}>
+                            <span className={styles.fontButton}>A</span>
+                            {FORMAT_TOOLS.map(([icon, label, hasMenu]) => (
+                                <span key={icon} className={styles.formatTool} title={t.unavailable}>
+                                    <FormatIcon name={icon} />{label && <span>{label}</span>}{hasMenu && <span className={styles.dropArrow} />}
+                                </span>
+                            ))}
                         </div>
+                        <div className={styles.typeArea}>
+                            <textarea
+                                ref={searchRef}
+                                className={styles.typeBox}
+                                placeholder={t.search}
+                                value={query}
+                                disabled={!log}
+                                onChange={(event) => { setQuery(event.target.value); setIsHitsOpen(true); }}
+                                onKeyDown={(event) => {
+                                    if (event.key === "Enter") { event.preventDefault(); setIsHitsOpen(true); }
+                                    if (event.key === "Escape") { setQuery(""); setIsHitsOpen(false); }
+                                }}
+                            />
+                            <button type="button" className={styles.sendButton} disabled={!isSearching} onClick={() => setIsHitsOpen(true)}>{t.toolSearch}</button>
+                        </div>
+                    </div>
+                </div>
 
-                        <div className={styles.actionBar}>
-                            <ToolIcon name="search" />
-                            <input ref={searchRef} className={styles.search} type="search" placeholder={t.search} value={query} onChange={(event) => setQuery(event.target.value)} />
-                            <small>{log.messageCount.toLocaleString("fr-CA")} messages · {log.sessions.length} sessions</small>
-                        </div>
-                    </>
-                )}
+                <div className={styles.avatars}>
+                    <div className={styles.avatarPanel} title={stripPlusCodes(contactNick)}>
+                        <div className={styles.avatarFrame}><DefaultAvatar hue={hueOf(contact?.name ?? contactNick)} className={styles.avatarImage} /></div>
+                        <span className={styles.arrow} />
+                    </div>
+                    <div className={styles.avatarPanel} title={`${t.me} : ${stripPlusCodes(ownerNick)}`}>
+                        <div className={styles.avatarFrame}><DefaultAvatar hue={210} className={styles.avatarImage} /></div>
+                        <span className={styles.arrow} />
+                    </div>
+                </div>
             </div>
 
             <div className={styles.statusBar}>
-                {lastMessage?.time != null && t.lastMessage(formatDate(lastMessage.time, timeFormatter), formatDate(lastMessage.time, dayFormatter))}
+                {log && lastMessage?.time != null ? t.lastMessage(formatDate(lastMessage.time, timeFormatter), formatDate(lastMessage.time, dayFormatter)) : "\u00a0"}
+                {log && <span>{log.messageCount.toLocaleString("fr-CA")} messages · {log.sessions.length} sessions</span>}
             </div>
         </div>
     );

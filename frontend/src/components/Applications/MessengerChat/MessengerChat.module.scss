@@ -1,10 +1,16 @@
 @use "../../../styles/msn" as *;
 
+// Conversation window of MSN Messenger 7.5 (2005-2006): period toolbar, history
+// with the "To:" line and the yellow info bar, formatting bar + typing area
+// below, display pictures on the right.
+
 .chat {
     @include msn-window;
+    background: linear-gradient(#f4f8fe, #dde8f7 60%, #cfdcf1);
     min-width: 0;
     max-width: 100%;
     overflow: hidden;
+    font-family: Tahoma, Verdana, sans-serif;
 }
 
 // ---- Toolbar (icon over label) ----------------------------------------------
@@ -12,40 +18,36 @@
 .toolbar {
     display: flex;
     align-items: flex-start;
-    gap: 0.2rem;
-    padding: 0.4rem 0.6rem 0.2rem;
+    gap: 0.1rem;
+    padding: 0.3rem 0.6rem 0.2rem;
+    border-bottom: 0.1rem solid #c4d2e8;
+    background: linear-gradient(#ffffff, #e8eff9);
+}
 
-    > button {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 0.2rem;
-        min-width: 6.4rem;
-        padding: 0.2rem 0.4rem;
-        border: 0.1rem solid transparent;
-        border-radius: 0.4rem;
-        color: $msn-text-dark;
-        font-size: 1.05rem;
-        cursor: default;
+.tool {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1rem;
+    padding: 0.1rem 0.5rem;
+    border: 0.1rem solid transparent;
+    border-radius: 0.3rem;
+    color: #334a74;
+    font-size: 1.05rem;
+    white-space: nowrap;
+    cursor: default;
 
-        &:hover:not(:disabled) {
-            border-color: #9bb0d6;
-            background: linear-gradient(#fff, #dde8f8);
-        }
-
-        &[data-active="true"] {
-            border-color: #9bb0d6;
-            background: linear-gradient(#dde8f8, #f6f9fe);
-        }
-
-        &:disabled {
-            opacity: 0.45;
-        }
+    &:hover {
+        border-color: #a9bde0;
+        background: linear-gradient(#fff, #e1eaf8);
     }
 }
 
-.logo {
-    margin: 0.2rem 0.2rem 0 auto;
+.brand {
+    margin: 0.1rem 0.2rem 0 auto;
+    color: #4b5f84;
+    font: italic bold 1.9rem/1 Arial, sans-serif;
+    letter-spacing: -0.05rem;
 }
 
 // ---- Body -------------------------------------------------------------------
@@ -55,9 +57,28 @@
     min-width: 0;
     min-height: 0;
     display: flex;
+    gap: 0.6rem;
+    padding: 0.6rem;
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    padding: 0 0.6rem 0.5rem;
+    gap: 0.6rem;
+}
+
+.history {
+    @include msn-panel;
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-color: #7f9db9;
+    border-radius: 0.5rem;
 }
 
 .placeholder {
@@ -70,20 +91,20 @@
 .toRow {
     display: flex;
     align-items: baseline;
-    gap: 0.6rem;
-    padding: 0.4rem 0.8rem;
-    background: #eef0fd;
-    border: 0.1rem solid $msn-panel-border;
-    border-radius: 0.6rem;
+    gap: 0.4rem;
+    padding: 0.4rem 0.7rem;
+    border-bottom: 0.1rem solid #c9d6ea;
+    background: linear-gradient(#fbfcff, #edf2fb);
     white-space: nowrap;
     overflow: hidden;
+    color: #333;
 
     strong {
         flex: 0 1 auto;
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
-        font-size: 1.2rem;
+        color: #000;
     }
 
     small {
@@ -91,25 +112,129 @@
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
-        color: #5a6a86;
+        font-size: 1.1rem;
+        color: #555;
     }
 }
 
 .notice {
-    @include msn-info-bar;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.3rem 0.4rem 0;
+    padding: 0.2rem 0.2rem 0.2rem 0.4rem;
+    background: #ffffe1;
+    border: 0.1rem solid #d8d2a0;
     font-size: 1.05rem;
+    color: #000;
 
     &[data-warning="true"] {
-        background: linear-gradient(#fff1e0, #fde3c3);
+        background: #fff1e0;
         border-color: #e0b27f;
     }
 }
 
-.middle {
+.noticeText {
     flex: 1;
-    min-height: 0;
+    min-width: 0;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: default;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+// The two small scroll buttons at the right of the info bar
+.noticeArrows {
     display: flex;
-    gap: 0.5rem;
+    flex-direction: column;
+    gap: 0.1rem;
+
+    button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.5rem;
+        height: 0.9rem;
+        border: 0.1rem solid #9aa7bd;
+        border-radius: 0.2rem;
+        background: linear-gradient(#fff, #dfe6f1);
+        cursor: default;
+
+        &:hover:not(:disabled) {
+            border-color: #4a78c8;
+        }
+
+        &:disabled {
+            opacity: 0.4;
+        }
+    }
+
+    span {
+        width: 0;
+        height: 0;
+        border-left: 0.3rem solid transparent;
+        border-right: 0.3rem solid transparent;
+
+        &[data-dir="up"] {
+            border-bottom: 0.35rem solid #3c4a63;
+        }
+
+        &[data-dir="down"] {
+            border-top: 0.35rem solid #3c4a63;
+        }
+    }
+}
+
+// Session picker dropping from the info bar
+.popup {
+    position: absolute;
+    top: 5.2rem;
+    left: 0.4rem;
+    right: 0.4rem;
+    max-height: 60%;
+    height: 22rem;
+    display: flex;
+    flex-direction: column;
+    z-index: 5;
+    background: #fff;
+    border: 0.1rem solid #7f9db9;
+    box-shadow: 0.2rem 0.2rem 0.4rem rgba(0, 0, 0, 0.25);
+}
+
+.popupItem {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
+    width: 100%;
+    padding: 0.3rem 0.7rem;
+    border-bottom: 0.1rem solid #eef1f6;
+    text-align: left;
+    cursor: default;
+    color: #000;
+
+    small {
+        font-size: 1rem;
+        color: #6a7686;
+    }
+
+    &:hover {
+        background: #316ac5;
+        color: #fff;
+
+        small {
+            color: #dfe8f8;
+        }
+    }
+
+    &[data-selected="true"] {
+        font-weight: bold;
+    }
 }
 
 .list {
@@ -117,107 +242,37 @@
     min-height: 0;
 }
 
+.hits {
+    padding: 0.3rem 0;
+}
+
 .muted {
     padding: 0.6rem;
     color: #7a7a7a;
 }
 
-.sessions {
-    @include msn-panel;
-    width: 15rem;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-
-    h3 {
-        margin: 0;
-        padding: 0.3rem 0.6rem;
-        font-weight: bold;
-        background: #eef0fd;
-        border-bottom: 0.1rem solid $msn-panel-border-soft;
-    }
-}
-
-.sessionItem {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    width: calc(100% - 0.6rem);
-    margin: 0.1rem 0.3rem;
-    padding: 0.2rem 0.5rem;
-    border: 0.1rem solid transparent;
-    text-align: left;
-    cursor: default;
-    color: #000;
-
-    small {
-        font-size: 0.95rem;
-        color: #5a6c8a;
-    }
-
-    span {
-        max-width: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    &:hover {
-        border-color: #c7d3e8;
-    }
-
-    &[data-selected="true"] {
-        @include msn-selected-row;
-    }
-}
-
-.history {
-    @include msn-panel;
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-}
-
 // ---- Messages ---------------------------------------------------------------
 
 .conversationBody {
-    // Contribute no intrinsic width: a very long pseudo must wrap or be cut, never resize the window
+    // Contribute no intrinsic width: a very long pseudo must wrap, never resize the window
     width: 0;
     min-width: 100%;
-    box-sizing: border-box;
-    padding: 0.8rem 1rem;
+    padding: 0.6rem 0.8rem;
     user-select: text;
     cursor: text;
-    word-break: break-word;
-    font-size: 1.15rem;
-    line-height: 1.5;
+    overflow-wrap: anywhere;
+    font-size: 1.2rem;
+    line-height: 1.45;
 }
 
-.senderName {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
+// "Pseudo dit :" in grey, like the real client; long pseudos wrap
 .sender {
-    > span:not(.senderName), > small {
-        flex-shrink: 0;
-        white-space: nowrap;
-    }
-
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin: 0.8rem 0 0.2rem;
-    color: #6f6f6f;
+    margin: 0.2rem 0 0;
+    color: #595959;
 
     small {
-        font-size: 1rem;
-        color: #9a9a9a;
+        font-size: 1.05rem;
+        color: #8a8a8a;
     }
 
     &:first-child {
@@ -226,7 +281,7 @@
 }
 
 .message {
-    margin: 0 0 0.1rem 2rem;
+    margin: 0 0 0.1rem 1.2rem;
     white-space: pre-wrap;
 
     &[data-focus="true"] {
@@ -235,55 +290,151 @@
 }
 
 .system {
-    overflow-wrap: anywhere;
-    margin: 0.8rem 0;
-    padding: 0.3rem 0.6rem;
-    background: #f3f6fb;
-    border-top: 0.1rem solid #dbe4f2;
-    border-bottom: 0.1rem solid #dbe4f2;
-    color: #6a7686;
+    margin: 0.4rem 0;
+    color: #777;
+    font-size: 1.1rem;
+}
+
+// ---- Formatting bar + typing area -------------------------------------------
+
+.compose {
+    @include msn-panel;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    height: 10rem;
+    border-color: #7f9db9;
+    border-radius: 0.5rem;
+}
+
+.formatBar {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.5rem;
+    border-bottom: 0.1rem solid #c9d6ea;
+    background: linear-gradient(#fbfcff, #e7eef9);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.fontButton {
+    padding: 0 0.4rem;
+    font: bold 1.6rem/1.8rem "Times New Roman", serif;
+    color: #1b2a4a;
+}
+
+.formatTool {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.3rem;
+    border: 0.1rem solid transparent;
+    border-radius: 0.2rem;
+    color: #1b2a4a;
+    cursor: default;
+
+    &:hover {
+        border-color: #a9bde0;
+        background: #fff;
+    }
+}
+
+.dropArrow {
+    width: 0;
+    height: 0;
+    border-left: 0.25rem solid transparent;
+    border-right: 0.25rem solid transparent;
+    border-top: 0.3rem solid #1b2a4a;
+}
+
+.typeArea {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.3rem 0.5rem 0.5rem 0.3rem;
+}
+
+.typeBox {
+    flex: 1;
+    min-width: 0;
+    resize: none;
+    border: 0;
+    padding: 0.2rem 0.4rem;
+    font: inherit;
+    font-size: 1.2rem;
+    color: #000;
+    background: transparent;
+
+    &:focus {
+        outline: none;
+    }
+
+    &::placeholder {
+        color: #9aa3b2;
+    }
+}
+
+// Big square "Envoyer"-style button
+.sendButton {
+    align-self: flex-end;
+    width: 6.4rem;
+    height: 4rem;
+    border: 0.1rem solid #8a99b5;
+    border-radius: 0.4rem;
+    background: linear-gradient(#ffffff, #e3e9f3 55%, #d0dbec);
+    color: #1b2a4a;
+    font-size: 1.05rem;
+    cursor: default;
+
+    &:hover:not(:disabled) {
+        border-color: #e8a33a;
+    }
+
+    &:disabled {
+        color: #9aa3b2;
+    }
 }
 
 // ---- Display pictures -------------------------------------------------------
 
 .avatars {
-    width: 12rem;
+    width: 12.6rem;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 0.2rem;
-
-    p {
-        max-width: 100%;
-        margin: 0 0 0.6rem;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        color: #46557a;
-        font-size: 1rem;
-    }
+    justify-content: space-between;
 }
 
 .avatarPanel {
     position: relative;
-    width: 11.4rem;
-    height: 11.4rem;
+    width: 12.6rem;
+    height: 12.6rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(#fff, #e6eefb);
-    border: 0.1rem solid $msn-panel-border;
-    border-radius: 0.8rem;
+    background: linear-gradient(#fff, #e3ebf8);
+    border: 0.1rem solid #7f9db9;
+    border-radius: 0.5rem;
+
+    // The own picture lines up with the typing area, like in 7.5
+    &:last-child {
+        height: 10rem;
+    }
 }
 
 .avatarFrame {
     width: 9.6rem;
     height: 9.6rem;
     border: 0.1rem solid #9bb0d6;
-    border-radius: 0.5rem;
     background: #fff;
     overflow: hidden;
+
+    .avatarPanel:last-child & {
+        width: 8rem;
+        height: 8rem;
+    }
 }
 
 .avatarImage {
@@ -296,7 +447,7 @@
 .arrow {
     position: absolute;
     right: 0.5rem;
-    bottom: 0.3rem;
+    bottom: 0.4rem;
     width: 0;
     height: 0;
     border-left: 0.35rem solid transparent;
@@ -304,39 +455,22 @@
     border-top: 0.4rem solid #4a5a78;
 }
 
-// ---- Bottom action bar + status bar -----------------------------------------
-
-.actionBar {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.3rem 0.6rem;
-    background: linear-gradient(#d8e8f7, #f5f2f9 50%, #d8e8f7);
-    border: 0.1rem solid $msn-panel-border-soft;
-    border-radius: 0.4rem;
-
-    svg {
-        width: 2rem;
-        height: 2rem;
-    }
-
-    small {
-        color: #46557a;
-        white-space: nowrap;
-    }
-}
-
-.search {
-    @include msn-input;
-    flex: 1;
-}
+// ---- Status bar -------------------------------------------------------------
 
 .statusBar {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
     min-height: 1.9rem;
     padding: 0.2rem 0.8rem;
-    background: #fdfdff;
-    border-top: 0.1rem solid #505e67;
-    color: #1d3f86;
+    border-top: 0.1rem solid #a9b8d0;
+    background: #eef3fb;
+    color: #333;
     font-size: 1rem;
-    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+
+    span {
+        color: #6a7686;
+    }
 }

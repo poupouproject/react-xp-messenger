@@ -75,3 +75,97 @@ const TOOL_ICONS: Record<ToolIconName, ReactNode> = {
 export const ToolIcon = ({ name }: { name: ToolIconName }) => (
     <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" style={{ display: "block" }}>{TOOL_ICONS[name]}</svg>
 );
+
+// ---- MSN 7.5 conversation toolbar (original drawings) -----------------------
+
+export type ConversationIconName = "invite" | "files" | "webcam" | "audio" | "activities" | "games";
+
+const CONVERSATION_ICONS: Record<ConversationIconName, ReactNode> = {
+    invite: <>
+        <path d="M3 27c0-6 3.4-9 8.5-9s8.5 3 8.5 9z" fill="#35a05a" stroke="#1b5a37" strokeWidth="0.9" />
+        <circle cx="11.5" cy="10.5" r="5" fill="#2c7fb0" stroke="#1b5a37" strokeWidth="0.9" />
+        <ellipse cx="10" cy="8.8" rx="1.8" ry="1.1" fill="#fff" opacity="0.5" />
+        <rect x="17" y="3" width="11" height="8" rx="2" fill="#fff" stroke="#6f8cc2" strokeWidth="0.9" />
+        <path d="M19.5 6h6M19.5 8.4h4" stroke="#9fb2d6" strokeWidth="1" />
+    </>,
+    files: <>
+        <rect x="4" y="5" width="16" height="20" rx="1" fill="#fff" stroke="#7d8ca6" strokeWidth="0.9" />
+        <rect x="6" y="8" width="12" height="9" fill="#8ec2f0" />
+        <path d="M6 17l4-5 3 3 2-2 3 4z" fill="#4c9a3c" />
+        <path d="M16 22h11M23 18l4 4-4 4" stroke="#2f7d2f" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </>,
+    webcam: <>
+        <circle cx="15" cy="12" r="8.5" fill="#dfe6ee" stroke="#6b7a90" strokeWidth="1" />
+        <circle cx="15" cy="12" r="5" fill="#2a3e66" stroke="#0f1d38" strokeWidth="0.8" />
+        <circle cx="13.5" cy="10.5" r="1.5" fill="#9cc2ff" />
+        <path d="M11 20.5l-3 6h14l-3-6" fill="#b9c4d2" stroke="#6b7a90" strokeWidth="0.9" strokeLinejoin="round" />
+    </>,
+    audio: <>
+        <rect x="11" y="3" width="8" height="14" rx="4" fill="#c5cfdc" stroke="#5d6b82" strokeWidth="1" />
+        <path d="M8 13c0 4 3 6.5 7 6.5s7-2.5 7-6.5" fill="none" stroke="#5d6b82" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M15 19.5V25M10.5 26h9" stroke="#5d6b82" strokeWidth="1.8" strokeLinecap="round" />
+    </>,
+    activities: <>
+        <rect x="3" y="9" width="11" height="17" rx="2" fill="#7b4fd1" stroke="#4b2a8f" strokeWidth="0.9" />
+        <rect x="11" y="4" width="10" height="16" rx="2" fill="#2fa3e3" stroke="#17699d" strokeWidth="0.9" />
+        <rect x="17" y="11" width="10" height="15" rx="2" fill="#f1a52b" stroke="#a5680d" strokeWidth="0.9" />
+        <circle cx="22" cy="18.5" r="2.4" fill="#fff" opacity="0.8" />
+    </>,
+    games: <>
+        <rect x="6" y="3" width="14" height="20" rx="1.6" fill="#fff" stroke="#6b7a90" strokeWidth="0.9" transform="rotate(-12 13 13)" />
+        <rect x="11" y="6" width="14" height="20" rx="1.6" fill="#fff" stroke="#6b7a90" strokeWidth="0.9" transform="rotate(8 18 16)" />
+        <path d="M18 11.5c-1.6-2-4.5-.2-3 2l3 3.5 3-3.5c1.5-2.2-1.4-4-3-2z" fill="#d42a2a" transform="rotate(8 18 16)" />
+    </>,
+};
+
+export const ConversationIcon = ({ name }: { name: ConversationIconName }) => (
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" style={{ display: "block" }}>{CONVERSATION_ICONS[name]}</svg>
+);
+
+// ---- Formatting bar above the typing area -----------------------------------
+
+export type FormatIconName = "smiley" | "wink" | "background" | "gift" | "nudge";
+
+const FORMAT_ICONS: Record<FormatIconName, ReactNode> = {
+    smiley: <>
+        <circle cx="9" cy="9" r="7.5" fill="#ffd93b" stroke="#b9860b" strokeWidth="0.9" />
+        <circle cx="6.5" cy="7" r="1" fill="#4a3000" /><circle cx="11.5" cy="7" r="1" fill="#4a3000" />
+        <path d="M5 10.5c1.2 2.5 6.8 2.5 8 0" fill="none" stroke="#4a3000" strokeWidth="1.1" strokeLinecap="round" />
+    </>,
+    wink: <>
+        <circle cx="9" cy="9" r="7.5" fill="#ffd93b" stroke="#b9860b" strokeWidth="0.9" />
+        <path d="M5.5 7h2.2" stroke="#4a3000" strokeWidth="1.1" strokeLinecap="round" /><circle cx="11.5" cy="7" r="1" fill="#4a3000" />
+        <path d="M5 10.5c1.2 2.5 6.8 2.5 8 0" fill="none" stroke="#4a3000" strokeWidth="1.1" strokeLinecap="round" />
+        <path d="M13 2l1 1.6 1.8.3-1.3 1.3.3 1.8-1.8-.9" fill="#fff6a0" stroke="#d9a400" strokeWidth="0.5" />
+    </>,
+    background: <>
+        <rect x="1.5" y="3" width="15" height="12" rx="1" fill="#9fd0ff" stroke="#5d6b82" strokeWidth="0.9" />
+        <path d="M1.5 15l5-6 3.5 4 2.5-2.5 4 4.5z" fill="#4c9a3c" /><circle cx="12.5" cy="6.5" r="1.6" fill="#fff4a0" />
+    </>,
+    gift: <>
+        <rect x="2.5" y="7" width="13" height="9" rx="0.8" fill="#e8475a" stroke="#9c1f2e" strokeWidth="0.9" />
+        <rect x="1.5" y="5" width="15" height="3" rx="0.8" fill="#f2697a" stroke="#9c1f2e" strokeWidth="0.9" />
+        <path d="M9 5v11" stroke="#ffd93b" strokeWidth="2" />
+        <path d="M9 5C6 1 3.5 3.5 6 5M9 5c3-4 5.5-1.5 3 0" fill="none" stroke="#ffd93b" strokeWidth="1.3" />
+    </>,
+    nudge: <>
+        <circle cx="9" cy="9" r="6.5" fill="#ffd93b" stroke="#b9860b" strokeWidth="0.9" />
+        <circle cx="7" cy="8" r="0.9" fill="#4a3000" /><circle cx="11" cy="8" r="0.9" fill="#4a3000" />
+        <ellipse cx="9" cy="11.5" rx="1.6" ry="1.1" fill="#4a3000" />
+        <path d="M1 5.5c-.8 2-.8 5 0 7M17 5.5c.8 2 .8 5 0 7" fill="none" stroke="#5d6b82" strokeWidth="1" strokeLinecap="round" />
+    </>,
+};
+
+export const FormatIcon = ({ name }: { name: FormatIconName }) => (
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style={{ display: "block" }}>{FORMAT_ICONS[name]}</svg>
+);
+
+// Four-colour flag after the "msn" wordmark
+export const FlagIcon = () => (
+    <svg width="14" height="13" viewBox="0 0 14 13" aria-hidden="true" style={{ display: "inline-block", verticalAlign: "top" }}>
+        <path d="M1 3c1.5-1.2 3-1.2 4.5 0L5 7C3.5 5.8 2 5.8.5 7z" fill="#e8402a" />
+        <path d="M6 3c1.5 1.2 3 1.2 4.5 0L10 7c-1.5 1.2-3 1.2-4.5 0z" fill="#4caf3a" />
+        <path d="M.5 7.5c1.5-1.2 3-1.2 4.5 0L4.5 11.5C3 10.3 1.5 10.3 0 11.5z" fill="#2f7fd8" />
+        <path d="M5.5 7.5c1.5 1.2 3 1.2 4.5 0l-.5 4c-1.5 1.2-3 1.2-4.5 0z" fill="#f5b819" />
+    </svg>
+);

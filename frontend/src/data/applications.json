@@ -36,10 +36,13 @@
         "height": 390
     },
     "winMessenger": {
-        "title": "Windows Messenger",
+        "title": "Historique MSN Messenger",
+        "name": "Windows Messenger",
+        "icon": "/icon__messenger--large.png",
         "iconLarge": "/icon__messenger--large.png",
-        "content": "placeholder",
-        "disabled": true
+        "component": "Messenger",
+        "width": 760,
+        "height": 470
     },
     "winMediaPlayer": {
         "title": "Windows Media Player",

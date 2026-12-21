@@ -33,4 +33,4 @@ export const EMOTICON_PATTERN = new RegExp(
 );
 
 // Text without its emoticon codes, to sort and group pseudos by their first letter
-export const stripEmoticons = (text: string) => text.replace(EMOTICON_PATTERN, "");
+export const stripEmoticons = (text: string) => text.replace(EMOTICON_PATTERN, " ");

@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useContext } from "../../../context/context";
 import { closeWindow, generateUniqueId, updateCurrentActiveWindow } from "../../../utils/general";
 import { stripEmoticons } from "../../../utils/msnEmoticons";
-import { formatDate, groupLetter, monthFormatter } from "../../../utils/msnFormat";
+import { formatDate, groupLetter, monthFormatter, nameKey } from "../../../utils/msnFormat";
 import { stripPlusCodes } from "../../../utils/msnPlus";
-import { addLogFiles, clearLogs, contactLabel, contactSideOf, loadContact, ownerNickname, useMsnStore } from "../../../utils/msnStore";
+import { addLogFiles, clearLogs, contactLabel, contactSideOf, loadContact, ownerNickname, useMsnStore, visibleContacts } from "../../../utils/msnStore";
 import { t } from "../../../utils/msnStrings";
 import { AddBuddyIcon, Buddy, DefaultAvatar, InfoIcon } from "../../Msn/MsnIcons";
 import MsnText from "../../Msn/MsnText";
@@ -26,6 +26,7 @@ const Messenger = ({ id }: MessengerProps) => {
     const { currentWindows, dispatch } = useContext();
     const store = useMsnStore();
     const { contacts, loads } = store;
+    const shown = useMemo(() => visibleContacts(store), [store]);
     const folderInputRef = useRef<HTMLInputElement | null>(null);
     const filesInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -41,16 +42,16 @@ const Messenger = ({ id }: MessengerProps) => {
 
     const groups = useMemo(() => {
         const needle = filter.trim().toLowerCase();
-        const label = (contact: MsnContact) => stripEmoticons(stripPlusCodes(contactLabel(store, contact))).trim() || contact.name;
-        const visible = (needle ? contacts.filter((contact) => `${contact.name} ${label(contact)}`.toLowerCase().includes(needle)) : [...contacts])
-            .sort((a, b) => label(a).localeCompare(label(b), "fr", { sensitivity: "base" }));
+        const key = (contact: MsnContact) => nameKey(stripEmoticons(stripPlusCodes(contactLabel(store, contact)))) || nameKey(contact.name);
+        const visible = (needle ? shown.filter((contact) => `${contact.name} ${stripPlusCodes(contactLabel(store, contact))}`.toLowerCase().includes(needle)) : [...shown])
+            .sort((a, b) => key(a).localeCompare(key(b), "fr", { sensitivity: "base" }));
         const byLetter = new Map<string, MsnContact[]>();
         for (const contact of visible) {
-            const letter = groupLetter(label(contact));
+            const letter = groupLetter(key(contact));
             byLetter.set(letter, [...(byLetter.get(letter) ?? []), contact]);
         }
         return Array.from(byLetter.entries()).sort(([a], [b]) => (a === "#" ? 1 : b === "#" ? -1 : a.localeCompare(b)));
-    }, [contacts, filter, store]);
+    }, [shown, filter, store]);
 
     const openConversation = (contact: MsnContact) => {
         void loadContact(contact);
@@ -203,7 +204,7 @@ const Messenger = ({ id }: MessengerProps) => {
                         <img src="/icon__msn--large.png" width={34} height={34} alt="" />
                         <div>
                             <strong>{t.appName}</strong>
-                            <span>{t.footerCount(contacts.length)}</span>
+                            <span>{t.footerCount(shown.length)}</span>
                         </div>
                     </footer>
                 </div>

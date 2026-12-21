@@ -18,9 +18,21 @@ const THROTTLE_DELAY = 50;
 const getTaskBarHeight = () => document.querySelector("[data-label=taskbar]")?.getBoundingClientRect().height || 0;
 const applications = applicationsJSON as unknown as Record<string, Application>;
 
+// Size saved for apps with "rememberSize", if any
+const sizeKey = (appId: string) => `xp-window-size:${appId}`;
+const savedSize = (appId: string): [number, number] | null => {
+    try {
+        const value: unknown = JSON.parse(localStorage.getItem(sizeKey(appId)) ?? "null");
+        return (Array.isArray(value) && value.length === 2 && value.every((item) => typeof item === "number" && item > 0)) ? [value[0] as number, value[1] as number] : null;
+    } catch {
+        return null;
+    }
+};
+
 const Window = ({ ...props }: WindowProps) => {
     const { id, appId, children, active = false, hidden = false } = props;
-    const { title: appTitle, icon, iconLarge, showOnTaskbar = true, width = 500, height = 350, top = 75, right = undefined, bottom = undefined, left = 100, resizable = true } = { ...applications[appId] };
+    const { title: appTitle, icon, iconLarge, showOnTaskbar = true, width: appWidth = 500, height: appHeight = 350, top = 75, right = undefined, bottom = undefined, left = 100, resizable = true, rememberSize = false } = { ...applications[appId] };
+    const [width, height] = (rememberSize && savedSize(appId)) || [appWidth, appHeight];
     const { currentWindows, dispatch } = useContext();
     const title = props.title ?? appTitle;
 
@@ -174,6 +186,9 @@ const Window = ({ ...props }: WindowProps) => {
         const iframe = activeWindow.querySelector("iframe");
         if (iframe) iframe.style.pointerEvents = "none";
 
+        // Last size given while dragging, saved on release for "rememberSize" apps
+        let resizedTo: [number, number] | null = null;
+
         const onPointerMove = (event: MouseEvent) => {
             let width = windowWidth;
             let height = windowHeight;
@@ -203,6 +218,7 @@ const Window = ({ ...props }: WindowProps) => {
 
             setWindowPosition({ top: y, left: x, right: undefined, bottom: undefined });
             setWindowSize([width, height]);
+            resizedTo = [width, height];
         };
         const onThrottledPointerMove = throttle(onPointerMove, THROTTLE_DELAY);
 
@@ -210,6 +226,7 @@ const Window = ({ ...props }: WindowProps) => {
             window.removeEventListener("pointermove", onThrottledPointerMove);
             window.removeEventListener("pointerup", onPointerUp);
             document.body.style.userSelect = "";
+            if (rememberSize && resizedTo) localStorage.setItem(sizeKey(appId), JSON.stringify(resizedTo.map(Math.round)));
             if (activeWindow) {
                 activeWindow.style.removeProperty("transition");
 

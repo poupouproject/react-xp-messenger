@@ -58,6 +58,8 @@ export interface Application {
     redirect?: string;
     resizable?: boolean;
     showOnTaskbar?: boolean;
+    // Keep the size the person gave the window (localStorage) for the next time it opens
+    rememberSize?: boolean;
 }
 
 export type File = AbsoluteObject & {

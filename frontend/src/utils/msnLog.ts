@@ -401,3 +401,21 @@ export const lastSentNicks = (session: MsnSession | undefined): [string, string]
     }
     return nicks;
 };
+
+// Pseudo one side had at a point of the file (session, event): the last one it
+// sent with up to there, else the first one it sends after
+export const nickAt = (log: MsnLog, sessionId: number, eventIndex: number, side: 0 | 1): string => {
+    let nick = "";
+    let passed = false;
+    for (const session of log.sessions) {
+        for (let index = 0; index < session.events.length; index++) {
+            const event = session.events[index];
+            if (event.fromSide === side && event.fromNick) {
+                if (passed) return nick || event.fromNick;
+                nick = event.fromNick;
+            }
+            if (session.id === sessionId && index === eventIndex) passed = true;
+        }
+    }
+    return nick;
+};

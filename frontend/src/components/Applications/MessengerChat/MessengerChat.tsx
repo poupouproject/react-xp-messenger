@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useContext } from "../../../context/context";
 import { closeWindow } from "../../../utils/general";
 import { dateFormatter, dayFormatter, formatDate, hueOf, shortDateFormatter, timeFormatter } from "../../../utils/msnFormat";
-import { lastSentNicks, nickHistory, searchMsnLog } from "../../../utils/msnLog";
+import { lastSentNicks, nickAt, nickHistory, searchMsnLog } from "../../../utils/msnLog";
 import { stripPlusCodes } from "../../../utils/msnPlus";
 import { loadContact, ownerSideOf, toggleOwnerSwap, useMsnStore } from "../../../utils/msnStore";
 import { t } from "../../../utils/msnStrings";
@@ -39,7 +39,21 @@ interface ConversationProps {
     previousNicks: [string, string];
     query: string;
     focus: Focus | null;
+    // Told which event is at the top of the view while scrolling
+    onReadingAt?: (sessionId: number, eventIndex: number) => void;
 }
+
+const NO_NICKS: [string, string] = ["", ""];
+const SHOW_ALL_KEY = "msn-show-all";
+// "Tout afficher" is the default; the person's choice is kept
+const readShowAll = () => localStorage.getItem(SHOW_ALL_KEY) !== "false";
+
+const scrollParentOf = (element: HTMLElement | null): HTMLElement | null => {
+    for (let parent = element?.parentElement ?? null; parent; parent = parent.parentElement) {
+        if (/(auto|scroll)/.test(getComputedStyle(parent).overflowY)) return parent;
+    }
+    return null;
+};
 
 const lastMessageOf = (session: MsnSession): MsnEvent | null => {
     for (let index = session.events.length - 1; index >= 0; index--) {
@@ -56,8 +70,29 @@ const FORMAT_TOOLS: [FormatIconName, string, boolean][] = [
     ["smiley", "", true], ["wink", "Clins d'œil", true], ["background", "", true], ["gift", "", true], ["nudge", "", false],
 ];
 
-const Conversation = ({ sessions, firstIndex, total, separators, previousNicks, query, focus }: ConversationProps) => {
+const Conversation = ({ sessions, firstIndex, total, separators, previousNicks, query, focus, onReadingAt }: ConversationProps) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
+
+    // Report the first event visible at the top, so the window can follow (« À : »)
+    useEffect(() => {
+        const viewport = scrollParentOf(containerRef.current);
+        if (!viewport || !onReadingAt) return;
+        let frame = 0;
+        const report = () => {
+            frame = 0;
+            const top = viewport.getBoundingClientRect().top;
+            const events = containerRef.current?.querySelectorAll<HTMLElement>("[data-event]") ?? [];
+            const first = Array.from(events).find((element) => element.getBoundingClientRect().bottom > top + 4);
+            const [sessionId, eventIndex] = (first?.dataset.event ?? "").split(":").map(Number);
+            if (first && !Number.isNaN(sessionId) && !Number.isNaN(eventIndex)) onReadingAt(sessionId, eventIndex);
+        };
+        const onScroll = () => { if (!frame) frame = requestAnimationFrame(report); };
+        viewport.addEventListener("scroll", onScroll, { passive: true });
+        return () => {
+            viewport.removeEventListener("scroll", onScroll);
+            if (frame) cancelAnimationFrame(frame);
+        };
+    }, [onReadingAt, sessions]);
 
     useEffect(() => {
         if (focus === null) return;
@@ -149,7 +184,12 @@ const MessengerChat = ({ id, content }: MessengerChatProps) => {
     const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null);
     const [focus, setFocus] = useState<Focus | null>(null);
     // Every session one after the other instead of one at a time
-    const [showAll, setShowAll] = useState(false);
+    const [showAll, setShowAll] = useState(readShowAll);
+    // Event at the top of the view when showing them all
+    const [readingAt, setReadingAt] = useState<{ sessionId: number; eventIndex: number } | null>(null);
+    const onReadingAt = useCallback((sessionId: number, eventIndex: number) => {
+        setReadingAt((current) => (current?.sessionId === sessionId && current.eventIndex === eventIndex) ? current : { sessionId, eventIndex });
+    }, []);
     const [query, setQuery] = useState("");
     const [isHitsOpen, setIsHitsOpen] = useState(false);
     const [isSessionsOpen, setIsSessionsOpen] = useState(false);
@@ -162,8 +202,10 @@ const MessengerChat = ({ id, content }: MessengerChatProps) => {
 
     const activeSession = useMemo(() => {
         if (!log) return null;
-        return log.sessions.find((session) => session.id === selectedSessionId) ?? log.sessions[0] ?? null;
-    }, [log, selectedSessionId]);
+        // Showing them all: the session being read is the one at the top of the view
+        const id = (showAll && readingAt) ? readingAt.sessionId : selectedSessionId;
+        return log.sessions.find((session) => session.id === id) ?? log.sessions[0] ?? null;
+    }, [log, selectedSessionId, showAll, readingAt]);
 
     const hits = useMemo(() => (log ? searchMsnLog(log, query) : []), [log, query]);
     const isSearching = query.trim().length >= 2;
@@ -182,6 +224,8 @@ const MessengerChat = ({ id, content }: MessengerChatProps) => {
     const toggleShowAll = () => {
         const next = !showAll;
         setShowAll(next);
+        localStorage.setItem(SHOW_ALL_KEY, String(next));
+        setReadingAt(null);
         // Keep the place: the session being read
         setFocus(next && activeSession ? { sessionId: activeSession.id, eventIndex: null } : null);
     };
@@ -228,8 +272,12 @@ const MessengerChat = ({ id, content }: MessengerChatProps) => {
     // Pseudo shown in the window: the one the contact had in the session being read
     // (what each one sent with first: the other's copy can be stale)
     const sentNicks = lastSentNicks(activeSession ?? undefined);
-    const contactNick = sentNicks[contactSide] || previousNicks[contactSide] || activeSession?.nicks[contactSide] || log?.sides[contactSide].last || contact?.name || "";
-    const ownerNick = sentNicks[ownerSide] || previousNicks[ownerSide] || activeSession?.nicks[ownerSide] || log?.sides[ownerSide].last || "";
+    // Showing them all, « À : » follows the scrolling: the pseudo at the top of the view
+    const readingNicks = useMemo((): [string, string] => (log && showAll && readingAt)
+        ? [nickAt(log, readingAt.sessionId, readingAt.eventIndex, 0), nickAt(log, readingAt.sessionId, readingAt.eventIndex, 1)]
+        : ["", ""], [log, showAll, readingAt]);
+    const contactNick = readingNicks[contactSide] || sentNicks[contactSide] || previousNicks[contactSide] || activeSession?.nicks[contactSide] || log?.sides[contactSide].last || contact?.name || "";
+    const ownerNick = readingNicks[ownerSide] || sentNicks[ownerSide] || previousNicks[ownerSide] || activeSession?.nicks[ownerSide] || log?.sides[ownerSide].last || "";
     const lastMessage = activeSession ? lastMessageOf(activeSession) : null;
 
     return (
@@ -303,7 +351,7 @@ const MessengerChat = ({ id, content }: MessengerChatProps) => {
                                             {!hits.length && <li className={styles.muted}>{t.noMatch}</li>}
                                         </ul>
                                     ) : showAll ? (
-                                        <Conversation key={`${contactId}:all`} sessions={log.sessions} firstIndex={0} total={log.sessions.length} separators previousNicks={["", ""]} query={query} focus={focus} />
+                                        <Conversation key={`${contactId}:all`} sessions={log.sessions} firstIndex={0} total={log.sessions.length} separators previousNicks={NO_NICKS} query={query} focus={focus} onReadingAt={onReadingAt} />
                                     ) : (
                                         <Conversation key={`${contactId}:${activeSession.id}`} sessions={[activeSession]} firstIndex={activeIndex} total={log.sessions.length} separators={false} previousNicks={previousNicks} query={query} focus={focus} />
                                     )}

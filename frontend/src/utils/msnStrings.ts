@@ -1,0 +1,56 @@
+// All user-facing text of the Messenger apps lives here so it can be translated
+// in one place.
+
+export const t = {
+    // Menus
+    menuFile: "Fichier",
+    menuContacts: "Contacts",
+    menuActions: "Actions",
+    menuTools: "Outils",
+    menuHelp: "Aide",
+    openFolder: "Ouvrir un dossier d'historique…",
+    openFiles: "Ouvrir des fichiers .xml…",
+    close: "Fermer l'historique chargé",
+    exit: "Quitter",
+    about: "À propos de l'historique",
+
+    // Contact list window
+    appName: "MSN Messenger",
+    ownerName: "Mes conversations",
+    ownerStatus: "(Archives)",
+    ownerMessage: "<Double-cliquez sur un contact>",
+    infoBar: "Cliquez ici pour ouvrir un dossier d'historique MSN.",
+    addContact: "Ouvrir des fichiers .xml",
+    filterContacts: "Filtrer les contacts…",
+    emptyList: "Aucun historique chargé. Les fichiers sont lus uniquement dans votre navigateur : rien n'est envoyé ni enregistré.",
+    noMatch: "Aucun résultat.",
+    loading: "(Lecture…)",
+    error: "(Erreur)",
+    messagesCount: (count: number) => `(${count.toLocaleString("fr-CA")} msg)`,
+    lastSeen: (date: string) => `— ${date}`,
+    footerCount: (contacts: number) => `${contacts} contact${contacts > 1 ? "s" : ""}`,
+
+    // Conversation window
+    conversation: "Conversation",
+    toolSessions: "Sessions",
+    toolPrevious: "Précédente",
+    toolNext: "Suivante",
+    toolSearch: "Rechercher",
+    to: "À :",
+    search: "Rechercher dans la conversation…",
+    sessions: "Sessions",
+    hits: (count: number) => `${count} résultat(s)`,
+    session: (date: string, index: number, total: number) => `Session du ${date} (${index}/${total})`,
+    readOnly: "Historique archivé en lecture seule.",
+    repaired: "Fichier tronqué : la fin de l'historique a été ignorée.",
+    me: "Moi",
+    says: "dit",
+    joined: "a rejoint la conversation.",
+    left: "a quitté la conversation.",
+    invitation: "a envoyé une invitation",
+    invitationResponse: "a répondu à une invitation",
+    lastMessage: (time: string, date: string) => `Dernier message reçu à ${time} le ${date}.`,
+    unknownDate: "Date inconnue",
+    pickConversation: "Conversation introuvable : rouvrez l'historique.",
+    loadingFile: "Lecture du fichier…",
+};

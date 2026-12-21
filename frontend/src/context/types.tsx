@@ -20,6 +20,8 @@ export interface currentWindow {
     forward?: string[];
     landingUrl?: string | null;
     showOnTaskbar?: boolean;
+    // Overrides the application's title (title bar + taskbar), e.g. "Bob - Conversation"
+    title?: string;
     // Per-window payload (e.g. a saved Paint image data-URL to reopen)
     content?: unknown;
 }

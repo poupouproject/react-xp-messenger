@@ -1,0 +1,19 @@
+.emoticon {
+    display: inline-block;
+    width: 1.9rem;
+    height: 1.9rem;
+    vertical-align: -0.4rem;
+    margin: 0 0.1rem;
+}
+
+// Stand-in shown when the emoticon pack hasn't been downloaded
+.emoji {
+    font-size: 1.5rem;
+    line-height: 1;
+    vertical-align: -0.15rem;
+}
+
+.mark {
+    background: #ffe45c;
+    color: inherit;
+}

@@ -1,0 +1,76 @@
+// Shared look of the Messenger windows (MSN Messenger 7.5 on Windows XP)
+
+$msn-window-top: #e8f0fb;
+$msn-window-bottom: #d3e1f4;
+$msn-panel-border: #8c9dbd;
+$msn-panel-border-soft: #b4c3de;
+$msn-text-dark: #434c4b;
+$msn-link: #0a3a8c;
+
+@mixin msn-window {
+    background: linear-gradient($msn-window-top, $msn-window-bottom);
+    color: #000;
+    font-family: Verdana, Tahoma, sans-serif;
+    font-size: 1.1rem;
+    position: relative;
+
+    &,
+    * {
+        box-sizing: border-box;
+    }
+
+    // Drop target hint
+    &[data-dragging="true"]::after {
+        content: "";
+        position: absolute;
+        inset: 0.3rem;
+        border: 0.2rem dashed #316ac5;
+        pointer-events: none;
+        z-index: 10;
+    }
+}
+
+@mixin msn-panel {
+    background: #fff;
+    border: 0.1rem solid $msn-panel-border;
+    border-radius: 0.6rem;
+    overflow: hidden;
+}
+
+@mixin msn-input {
+    width: 100%;
+    margin: 0;
+    padding: 0.3rem 0.6rem;
+    border: 0.1rem solid $msn-panel-border;
+    border-radius: 0.6rem;
+    background: #fff;
+    color: #000;
+    font: inherit;
+
+    &:focus {
+        outline: none;
+        border-color: #4a78c8;
+    }
+
+    &:disabled {
+        background: #f3f3f3;
+    }
+}
+
+@mixin msn-selected-row {
+    background: #fff;
+    border-color: #6e86ad;
+    outline: 0.1rem dotted #6e86ad;
+    outline-offset: -0.3rem;
+}
+
+@mixin msn-info-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.6rem;
+    background: linear-gradient(#fffcdc, #faf3c4);
+    border: 0.1rem solid #e0d48f;
+    border-radius: 0.3rem;
+    color: #1c2a4a;
+}

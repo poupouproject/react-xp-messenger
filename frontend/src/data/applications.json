@@ -36,13 +36,22 @@
         "height": 390
     },
     "winMessenger": {
-        "title": "Historique MSN Messenger",
-        "name": "Windows Messenger",
+        "title": "MSN Messenger",
         "icon": "/icon__messenger--large.png",
         "iconLarge": "/icon__messenger--large.png",
         "component": "Messenger",
-        "width": 900,
-        "height": 540
+        "width": 300,
+        "height": 560,
+        "top": 25,
+        "right": 25
+    },
+    "msnConversation": {
+        "title": "Conversation",
+        "icon": "/icon__messenger--large.png",
+        "iconLarge": "/icon__messenger--large.png",
+        "component": "MessengerChat",
+        "width": 720,
+        "height": 500
     },
     "winMediaPlayer": {
         "title": "Windows Media Player",

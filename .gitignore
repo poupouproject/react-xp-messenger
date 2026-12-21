@@ -51,3 +51,5 @@ htmlcov/
 .idea/
 *.swp
 .DS_Store
+# MSN emoticons (© Microsoft) are fetched by `npm run emoticons`, not committed
+frontend/public/emoticons/

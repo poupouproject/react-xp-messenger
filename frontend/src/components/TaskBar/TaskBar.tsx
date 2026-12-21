@@ -76,7 +76,8 @@ const TaskBar = () => {
             <ul className={`${styles.windows} flex items-center justify-start w-full`}>
                 {currentWindows.map((currentWindow, index) => {
                     const appData = applications[currentWindow.appId];
-                    const { title, icon, iconLarge, showOnTaskbar = true } = { ...appData };
+                    const { title: appTitle, icon, iconLarge, showOnTaskbar = true } = { ...appData };
+                    const title = currentWindow.title ?? appTitle;
                     if (!showOnTaskbar) return;
 
                     return (

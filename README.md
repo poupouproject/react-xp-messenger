@@ -9,13 +9,20 @@ Basé sur [Cyanoxide/react-xp](https://github.com/Cyanoxide/react-xp) (voir `REA
 ```bash
 cd frontend
 npm install
+npm run emoticons   # optionnel : télécharge les vrais émoticônes MSN (voir plus bas)
 npm run dev
 ```
 
-Puis : Démarrer → *Windows Messenger* → Fichier → *Ouvrir un dossier d'historique…* (ou glisser-déposer des fichiers `.xml`).
+Puis : Démarrer → *MSN Messenger* → cliquer sur la barre jaune (ou Fichier → *Ouvrir un dossier d'historique…*, ou glisser-déposer des fichiers `.xml`), puis double-cliquer un contact pour ouvrir la conversation.
 Les fichiers sont lus uniquement dans le navigateur : rien n'est envoyé ni enregistré.
+
+## Émoticônes MSN
+
+Les 76 émoticônes d'origine sont © Microsoft : elles ne sont **pas** dans ce dépôt. `npm run emoticons` les télécharge dans `frontend/public/emoticons/` (ignoré par git) depuis [bernzrdo/msn-emoticons](https://github.com/bernzrdo/msn-emoticons). Sans elles, l'app affiche des emoji à la place. La table des raccourcis est dans `frontend/src/data/msnEmoticons.json`.
 
 ## Fichiers ajoutés
 
 - `frontend/src/utils/msnLog.ts` — décodage (UTF-8 / UTF-16 / Windows-1252), parseur XML, réparation des logs tronqués, recherche
-- `frontend/src/components/Applications/Messenger/` — la fenêtre Messenger
+- `frontend/src/components/Applications/Messenger/` — la fenêtre liste de contacts
+- `frontend/src/components/Applications/MessengerChat/` — une fenêtre de conversation (une par contact)
+- `frontend/src/utils/msnStore.ts` — état partagé en mémoire (contacts, fichiers analysés)

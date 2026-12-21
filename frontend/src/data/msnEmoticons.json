@@ -1,0 +1,699 @@
+[
+ {
+  "file": "smile",
+  "name": "Smile",
+  "codes": [
+   ":)",
+   ":-)"
+  ],
+  "emoji": "🙂",
+  "animated": false
+ },
+ {
+  "file": "open-mouthed-smile",
+  "name": "Open-mouthed smile",
+  "codes": [
+   ":D",
+   ":-D",
+   ":d"
+  ],
+  "emoji": "😀",
+  "animated": false
+ },
+ {
+  "file": "winking-smile",
+  "name": "Winking smile",
+  "codes": [
+   ";)",
+   ";-)"
+  ],
+  "emoji": "😉",
+  "animated": true
+ },
+ {
+  "file": "surprised-smile",
+  "name": "Surprised smile",
+  "codes": [
+   ":-O",
+   ":o"
+  ],
+  "emoji": "😲",
+  "animated": false
+ },
+ {
+  "file": "smile-with-tongue-out",
+  "name": "Smile with tongue out",
+  "codes": [
+   ":P",
+   ":-P"
+  ],
+  "emoji": "😛",
+  "animated": false
+ },
+ {
+  "file": "hot-smile",
+  "name": "Hot smile",
+  "codes": [
+   "(H)"
+  ],
+  "emoji": "😎",
+  "animated": false
+ },
+ {
+  "file": "angry-smile",
+  "name": "Angry smile",
+  "codes": [
+   ":@",
+   ":-@"
+  ],
+  "emoji": "😡",
+  "animated": false
+ },
+ {
+  "file": "embarrassed-smile",
+  "name": "Embarrassed smile",
+  "codes": [
+   ":$",
+   ":-$"
+  ],
+  "emoji": "😳",
+  "animated": false
+ },
+ {
+  "file": "confused-smile",
+  "name": "Confused smile",
+  "codes": [
+   ":S",
+   ":-S"
+  ],
+  "emoji": "😕",
+  "animated": false
+ },
+ {
+  "file": "sad-smile",
+  "name": "Sad smile",
+  "codes": [
+   ":(",
+   ":-("
+  ],
+  "emoji": "☹️",
+  "animated": false
+ },
+ {
+  "file": "crying-face",
+  "name": "Crying face",
+  "codes": [
+   ":'(",
+   ":'-("
+  ],
+  "emoji": "😢",
+  "animated": true
+ },
+ {
+  "file": "disappointed-smile",
+  "name": "Disappointed smile",
+  "codes": [
+   ":|",
+   ":-|"
+  ],
+  "emoji": "😐",
+  "animated": false
+ },
+ {
+  "file": "devil",
+  "name": "Devil",
+  "codes": [
+   "(6)"
+  ],
+  "emoji": "😈",
+  "animated": false
+ },
+ {
+  "file": "angel",
+  "name": "Angel",
+  "codes": [
+   "(A)"
+  ],
+  "emoji": "😇",
+  "animated": false
+ },
+ {
+  "file": "red-heart",
+  "name": "Red heart",
+  "codes": [
+   "(L)"
+  ],
+  "emoji": "❤️",
+  "animated": false
+ },
+ {
+  "file": "broken-heart",
+  "name": "Broken heart",
+  "codes": [
+   "(U)"
+  ],
+  "emoji": "💔",
+  "animated": false
+ },
+ {
+  "file": "messenger",
+  "name": "Messenger",
+  "codes": [
+   "(M)"
+  ],
+  "emoji": "👥",
+  "animated": false
+ },
+ {
+  "file": "cat-face",
+  "name": "Cat face",
+  "codes": [
+   "(@)"
+  ],
+  "emoji": "😺",
+  "animated": false
+ },
+ {
+  "file": "dog-face",
+  "name": "Dog face",
+  "codes": [
+   "(&)"
+  ],
+  "emoji": "🐶",
+  "animated": false
+ },
+ {
+  "file": "sleeping-half-moon",
+  "name": "Sleeping half-moon",
+  "codes": [
+   "(S)"
+  ],
+  "emoji": "🌜",
+  "animated": false
+ },
+ {
+  "file": "star",
+  "name": "Star",
+  "codes": [
+   "(*)"
+  ],
+  "emoji": "⭐",
+  "animated": false
+ },
+ {
+  "file": "filmstrip",
+  "name": "Filmstrip",
+  "codes": [
+   "(~)"
+  ],
+  "emoji": "🎞️",
+  "animated": false
+ },
+ {
+  "file": "note",
+  "name": "Note",
+  "codes": [
+   "(8)"
+  ],
+  "emoji": "🎵",
+  "animated": false
+ },
+ {
+  "file": "e-mail",
+  "name": "E-mail",
+  "codes": [
+   "(E)"
+  ],
+  "emoji": "✉️",
+  "animated": false
+ },
+ {
+  "file": "red-rose",
+  "name": "Red rose",
+  "codes": [
+   "(F)"
+  ],
+  "emoji": "🌹",
+  "animated": false
+ },
+ {
+  "file": "wilted-rose",
+  "name": "Wilted rose",
+  "codes": [
+   "(W)"
+  ],
+  "emoji": "🥀",
+  "animated": false
+ },
+ {
+  "file": "clock",
+  "name": "Clock",
+  "codes": [
+   "(O)"
+  ],
+  "emoji": "🕑",
+  "animated": false
+ },
+ {
+  "file": "red-lips",
+  "name": "Red lips",
+  "codes": [
+   "(K)"
+  ],
+  "emoji": "👄",
+  "animated": false
+ },
+ {
+  "file": "gift-with-a-bow",
+  "name": "Gift with a bow",
+  "codes": [
+   "(G)"
+  ],
+  "emoji": "🎁",
+  "animated": false
+ },
+ {
+  "file": "birthday-cake",
+  "name": "Birthday cake",
+  "codes": [
+   "(^)"
+  ],
+  "emoji": "🎂",
+  "animated": true
+ },
+ {
+  "file": "camera",
+  "name": "Camera",
+  "codes": [
+   "(P)"
+  ],
+  "emoji": "📷",
+  "animated": false
+ },
+ {
+  "file": "light-bulb",
+  "name": "Light bulb",
+  "codes": [
+   "(I)"
+  ],
+  "emoji": "💡",
+  "animated": false
+ },
+ {
+  "file": "coffee-cup",
+  "name": "Coffee cup",
+  "codes": [
+   "(C)"
+  ],
+  "emoji": "☕",
+  "animated": false
+ },
+ {
+  "file": "telephone-receiver",
+  "name": "Telephone receiver",
+  "codes": [
+   "(T)"
+  ],
+  "emoji": "📞",
+  "animated": false
+ },
+ {
+  "file": "left-hug",
+  "name": "Left hug",
+  "codes": [
+   "({)"
+  ],
+  "emoji": "🫂",
+  "animated": false
+ },
+ {
+  "file": "right-hug",
+  "name": "Right hug",
+  "codes": [
+   "(})"
+  ],
+  "emoji": "🫂",
+  "animated": false
+ },
+ {
+  "file": "beer-mug",
+  "name": "Beer mug",
+  "codes": [
+   "(B)"
+  ],
+  "emoji": "🍺",
+  "animated": false
+ },
+ {
+  "file": "martini-glass",
+  "name": "Martini glass",
+  "codes": [
+   "(D)"
+  ],
+  "emoji": "🍸",
+  "animated": false
+ },
+ {
+  "file": "boy",
+  "name": "Boy",
+  "codes": [
+   "(Z)"
+  ],
+  "emoji": "👦",
+  "animated": false
+ },
+ {
+  "file": "girl",
+  "name": "Girl",
+  "codes": [
+   "(X)"
+  ],
+  "emoji": "👧",
+  "animated": false
+ },
+ {
+  "file": "thumbs-up",
+  "name": "Thumbs up",
+  "codes": [
+   "(Y)"
+  ],
+  "emoji": "👍",
+  "animated": false
+ },
+ {
+  "file": "thumbs-down",
+  "name": "Thumbs down",
+  "codes": [
+   "(N)"
+  ],
+  "emoji": "👎",
+  "animated": false
+ },
+ {
+  "file": "vampire-bat",
+  "name": "Vampire bat",
+  "codes": [
+   ":[",
+   ":-["
+  ],
+  "emoji": "🦇",
+  "animated": true
+ },
+ {
+  "file": "goat",
+  "name": "Goat",
+  "codes": [
+   "(nnh)"
+  ],
+  "emoji": "🐐",
+  "animated": false
+ },
+ {
+  "file": "sun",
+  "name": "Sun",
+  "codes": [
+   "(#)"
+  ],
+  "emoji": "☀️",
+  "animated": false
+ },
+ {
+  "file": "rainbow",
+  "name": "Rainbow",
+  "codes": [
+   "(R)"
+  ],
+  "emoji": "🌈",
+  "animated": false
+ },
+ {
+  "file": "dont-tell-anyone-smile",
+  "name": "Don't tell anyone smile",
+  "codes": [
+   ":-#"
+  ],
+  "emoji": "🤐",
+  "animated": false
+ },
+ {
+  "file": "baring-teeth-smile",
+  "name": "Baring teeth smile",
+  "codes": [
+   "8o|"
+  ],
+  "emoji": "😬",
+  "animated": false
+ },
+ {
+  "file": "nerd-smile",
+  "name": "Nerd smile",
+  "codes": [
+   "8-|"
+  ],
+  "emoji": "🤓",
+  "animated": false
+ },
+ {
+  "file": "sarcastic-smile",
+  "name": "Sarcastic smile",
+  "codes": [
+   "^o)"
+  ],
+  "emoji": "🤨",
+  "animated": false
+ },
+ {
+  "file": "secret-telling-smile",
+  "name": "Secret telling smile",
+  "codes": [
+   ":-*"
+  ],
+  "emoji": null,
+  "animated": false
+ },
+ {
+  "file": "sick-smile",
+  "name": "Sick smile",
+  "codes": [
+   "+o("
+  ],
+  "emoji": "🤢",
+  "animated": false
+ },
+ {
+  "file": "snail",
+  "name": "Snail",
+  "codes": [
+   "(sn)"
+  ],
+  "emoji": "🐌",
+  "animated": false
+ },
+ {
+  "file": "turtle",
+  "name": "Turtle",
+  "codes": [
+   "(tu)"
+  ],
+  "emoji": "🐢",
+  "animated": false
+ },
+ {
+  "file": "plate",
+  "name": "Plate",
+  "codes": [
+   "(pl)"
+  ],
+  "emoji": "🍽️",
+  "animated": false
+ },
+ {
+  "file": "bowl",
+  "name": "Bowl",
+  "codes": [
+   "(||)"
+  ],
+  "emoji": "🥣",
+  "animated": false
+ },
+ {
+  "file": "pizza",
+  "name": "Pizza",
+  "codes": [
+   "(pi)"
+  ],
+  "emoji": "🍕",
+  "animated": false
+ },
+ {
+  "file": "soccer-ball",
+  "name": "Soccer ball",
+  "codes": [
+   "(so)"
+  ],
+  "emoji": "⚽",
+  "animated": false
+ },
+ {
+  "file": "auto",
+  "name": "Auto",
+  "codes": [
+   "(au)"
+  ],
+  "emoji": "🚗",
+  "animated": false
+ },
+ {
+  "file": "airplane",
+  "name": "Airplane",
+  "codes": [
+   "(ap)"
+  ],
+  "emoji": "✈️",
+  "animated": false
+ },
+ {
+  "file": "umbrella",
+  "name": "Umbrella",
+  "codes": [
+   "(um)"
+  ],
+  "emoji": "☂️",
+  "animated": false
+ },
+ {
+  "file": "island-with-a-palm-tree",
+  "name": "Island with a palm tree",
+  "codes": [
+   "(ip)"
+  ],
+  "emoji": "🏝️",
+  "animated": false
+ },
+ {
+  "file": "computer",
+  "name": "Computer",
+  "codes": [
+   "(co)"
+  ],
+  "emoji": "🖥️",
+  "animated": false
+ },
+ {
+  "file": "mobile-phone",
+  "name": "Mobile phone",
+  "codes": [
+   "(mp)"
+  ],
+  "emoji": "📱",
+  "animated": false
+ },
+ {
+  "file": "be-right-back",
+  "name": "Be right back",
+  "codes": [
+   "(brb)"
+  ],
+  "emoji": null,
+  "animated": false
+ },
+ {
+  "file": "storm-cloud",
+  "name": "Storm cloud",
+  "codes": [
+   "(st)"
+  ],
+  "emoji": "🌧️",
+  "animated": false
+ },
+ {
+  "file": "high-five",
+  "name": "High five!",
+  "codes": [
+   "(h5)"
+  ],
+  "emoji": "🙏",
+  "animated": false
+ },
+ {
+  "file": "money",
+  "name": "Money",
+  "codes": [
+   "(mo)"
+  ],
+  "emoji": "🪙",
+  "animated": false
+ },
+ {
+  "file": "black-sheep",
+  "name": "Black sheep",
+  "codes": [
+   "(bah)"
+  ],
+  "emoji": "🐑",
+  "animated": false
+ },
+ {
+  "file": "i-dont-know-smile",
+  "name": "I don't know smile",
+  "codes": [
+   ":^)"
+  ],
+  "emoji": "😕",
+  "animated": true
+ },
+ {
+  "file": "thinking-smile",
+  "name": "Thinking smile",
+  "codes": [
+   "*-)"
+  ],
+  "emoji": "🤔",
+  "animated": true
+ },
+ {
+  "file": "lightning",
+  "name": "Lightning",
+  "codes": [
+   "(li)"
+  ],
+  "emoji": "🌩️",
+  "animated": true
+ },
+ {
+  "file": "party-smile",
+  "name": "Party smile",
+  "codes": [
+   "<:o)"
+  ],
+  "emoji": "🥳",
+  "animated": true
+ },
+ {
+  "file": "eye-rolling-smile",
+  "name": "Eye-rolling smile",
+  "codes": [
+   "8-)"
+  ],
+  "emoji": "🙄",
+  "animated": true
+ },
+ {
+  "file": "sleepy-smile",
+  "name": "Sleepy smile",
+  "codes": [
+   "|-)"
+  ],
+  "emoji": "🥱",
+  "animated": true
+ },
+ {
+  "file": "bunny",
+  "name": "Bunny",
+  "codes": [
+   "('.')"
+  ],
+  "emoji": "🐰",
+  "animated": false
+ }
+]

@@ -10,7 +10,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "lint:fix": "eslint . --ext .js,.ts,.jsx,.tsx --fix",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "emoticons": "node scripts/fetch-emoticons.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.16",

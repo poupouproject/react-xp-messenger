@@ -15,23 +15,30 @@
             }
         ],
         [
-            "gitHub",
+            "gitHubMine",
             {
                 "top": 145,
                 "left": 5
             }
         ],
         [
-            "kofi",
+            "gitHub",
             {
                 "top": 210,
                 "left": 5
             }
         ],
         [
-            "solitaire",
+            "kofi",
             {
                 "top": 275,
+                "left": 5
+            }
+        ],
+        [
+            "solitaire",
+            {
+                "top": 340,
                 "left": 5
             }
         ],

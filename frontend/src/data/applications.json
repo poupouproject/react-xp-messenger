@@ -173,8 +173,13 @@
         "icon": "/icon__directory.png",
         "content": "placeholder"
     },
+    "gitHubMine": {
+        "title": "GitHub (ce projet)",
+        "iconLarge": "/icon__github--large.png",
+        "link": "https://github.com/poupouproject/react-xp-messenger"
+    },
     "gitHub": {
-        "title": "GitHub",
+        "title": "GitHub (original)",
         "iconLarge": "/icon__github--large.png",
         "link": "https://github.com/Cyanoxide/react-xp"
     },

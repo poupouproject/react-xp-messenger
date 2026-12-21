@@ -41,8 +41,8 @@
         "icon": "/icon__messenger--large.png",
         "iconLarge": "/icon__messenger--large.png",
         "component": "Messenger",
-        "width": 760,
-        "height": 470
+        "width": 900,
+        "height": 540
     },
     "winMediaPlayer": {
         "title": "Windows Media Player",

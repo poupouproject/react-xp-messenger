@@ -1,20 +1,30 @@
-@mixin selected {
-    background: #316ac5;
-    color: #fff;
+// Visual language of MSN Messenger 7.5 / Windows Live Messenger 8 on Windows XP:
+// pale-blue glossy chrome, white contact list, framed display pictures.
+
+$blue-border: #8fa9d4;
+$blue-dark: #1e4b9e;
+$chrome-top: #eaf2fd;
+$chrome-bottom: #c9dcf5;
+
+@mixin selected-row {
+    background: linear-gradient(#e6effc, #d3e2f8);
+    border-color: #a6c0e8;
 
     @include theme-color("green") {
-        background: #95a075;
+        background: linear-gradient(#eef0dc, #dfe3c2);
+        border-color: #b3bb8f;
     }
 
     @include theme-color("silver") {
-        background: #8788a1;
+        background: linear-gradient(#efeff4, #dcdce8);
+        border-color: #b9b9cf;
     }
 }
 
 .messenger {
-    background: #ece9d8;
+    background: linear-gradient($chrome-top, $chrome-bottom);
     color: #000;
-    font-family: Tahoma, "Trebuchet MS", sans-serif;
+    font-family: Tahoma, "Segoe UI", sans-serif;
     font-size: 1.1rem;
     position: relative;
 
@@ -23,7 +33,6 @@
         box-sizing: border-box;
     }
 
-    // Drop target hint
     &[data-dragging="true"]::after {
         content: "";
         position: absolute;
@@ -32,35 +41,228 @@
         pointer-events: none;
         z-index: 10;
     }
-
-    @include theme-color("green") {
-        background: #e9ead2;
-    }
-
-    @include theme-color("silver") {
-        background: #ece9e1;
-    }
 }
 
 .body {
     display: flex;
     flex: 1;
     min-height: 0;
-    gap: 0.4rem;
-    padding: 0.4rem;
+    gap: 0.6rem;
+    padding: 0.6rem;
 }
 
-.contacts {
-    width: 19rem;
+.list {
+    flex: 1;
+    min-height: 0;
+}
+
+.muted {
+    padding: 0.6rem;
+    color: #7a7a7a;
+}
+
+.input {
+    width: 100%;
+    margin: 0;
+    padding: 0.3rem 0.5rem;
+    border: 0.1rem solid $blue-border;
+    border-radius: 0.2rem;
+    background: #fff;
+    color: #000;
+    font: inherit;
+
+    &:focus {
+        outline: none;
+        border-color: #4a78c8;
+    }
+
+    &:disabled {
+        background: #f3f3f3;
+    }
+}
+
+.xpButton {
+    padding: 0.4rem 1rem;
+    border: 0.1rem solid #003c74;
+    border-radius: 0.3rem;
+    background: linear-gradient(#fff, #ece9d8);
+    color: #000;
+    cursor: pointer;
+
+    &:hover {
+        border-color: #f90;
+    }
+}
+
+// ---- Contact list window ----------------------------------------------------
+
+.contactWindow {
+    width: 24rem;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
     min-height: 0;
     background: #fff;
-    border: 0.1rem solid #7f9db9;
+    border: 0.1rem solid $blue-border;
+    border-radius: 0.3rem;
+    overflow: hidden;
 }
 
-.main {
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.8rem;
+    background: linear-gradient(#bcd4f5, #e9f1fd 70%, #f6f9fe);
+    border-bottom: 0.1rem solid #a8c0e4;
+}
+
+.profileText {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.5;
+
+    strong {
+        color: #0a2a6b;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        span {
+            font-weight: normal;
+            color: #4a6a9f;
+        }
+    }
+
+    em {
+        color: #6d7f9c;
+        font-style: italic;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.searchRow {
+    padding: 0.5rem 0.6rem;
+    background: #f6f9fe;
+    border-bottom: 0.1rem solid #dbe6f7;
+}
+
+// Fixed width so long addresses ellipsize instead of forcing a horizontal scrollbar
+.groups {
+    width: 22rem;
+    padding: 0.3rem 0.2rem;
+    overflow: hidden;
+}
+
+.groupHeader {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.3rem 0.5rem;
+    font-weight: bold;
+    color: #0a2a6b;
+    text-align: left;
+    cursor: default;
+}
+
+// Small solid triangle, pointing down when expanded
+.caret {
+    width: 0;
+    height: 0;
+    border-left: 0.35rem solid transparent;
+    border-right: 0.35rem solid transparent;
+    border-top: 0.5rem solid #4a6a9f;
+
+    &[data-collapsed="true"] {
+        border-top: 0.35rem solid transparent;
+        border-bottom: 0.35rem solid transparent;
+        border-left: 0.5rem solid #4a6a9f;
+        border-right: 0;
+    }
+}
+
+.contact {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: calc(100% - 1rem);
+    margin: 0 0.5rem 0 1.4rem;
+    padding: 0.2rem 0.5rem;
+    border: 0.1rem solid transparent;
+    border-radius: 0.2rem;
+    text-align: left;
+    cursor: default;
+    color: #000;
+
+    span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &:hover {
+        background: #eef4fd;
+    }
+
+    &[data-selected="true"] {
+        @include selected-row;
+    }
+}
+
+.emptyList {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    padding: 1.2rem;
+    color: #444;
+    line-height: 1.5;
+}
+
+.contactFooter {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.8rem;
+    background: linear-gradient(#eef4fd, #d7e5f8);
+    border-top: 0.1rem solid #a8c0e4;
+    color: #36527f;
+}
+
+// ---- Display pictures -------------------------------------------------------
+
+.avatarFrame {
+    width: 9.8rem;
+    height: 9.8rem;
+    flex-shrink: 0;
+    padding: 0.3rem;
+    border: 0.1rem solid #5f86c7;
+    border-radius: 0.5rem;
+    background: linear-gradient(#f4f8fe, #b7cdee);
+    box-shadow: 0 0.1rem 0.3rem rgba(30, 75, 158, 0.35);
+
+    &[data-size="small"] {
+        width: 4.8rem;
+        height: 4.8rem;
+        padding: 0.2rem;
+        border-radius: 0.4rem;
+    }
+}
+
+.avatarImage {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0.2rem;
+}
+
+// ---- Conversation window ----------------------------------------------------
+
+.chatWindow {
     flex: 1;
     min-width: 0;
     display: flex;
@@ -68,11 +270,97 @@
     min-height: 0;
 }
 
-.split {
+.toRow {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.2rem 0.4rem 0.6rem;
+    color: #4a5a78;
+    white-space: nowrap;
+    overflow: hidden;
+
+    strong {
+        color: #0a2a6b;
+        font-size: 1.3rem;
+    }
+
+    small {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #6d7f9c;
+    }
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.3rem 0.4rem;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(#f8fbff, #dbe8fa);
+    border: 0.1rem solid #b7cbec;
+    border-radius: 0.3rem;
+
+    > button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.1rem;
+        min-width: 6rem;
+        padding: 0.2rem 0.5rem;
+        border: 0.1rem solid transparent;
+        border-radius: 0.3rem;
+        color: #0a2a6b;
+        font-size: 1rem;
+        cursor: default;
+
+        &:hover:not(:disabled) {
+            border-color: #9bb7e3;
+            background: linear-gradient(#fff, #e3edfb);
+        }
+
+        &[data-active="true"] {
+            border-color: #9bb7e3;
+            background: linear-gradient(#dbe8fa, #f4f8fe);
+        }
+
+        &:disabled {
+            opacity: 0.4;
+        }
+    }
+}
+
+.toolIcon {
+    display: block;
+}
+
+.toolbarSearch {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex: 1;
+    min-width: 12rem;
+    margin-left: 0.6rem;
+}
+
+.toolbarInfo {
+    margin-left: 0.6rem;
+    color: #4a5a78;
+    white-space: nowrap;
+}
+
+.warning {
+    margin: 0 0 0.5rem;
+    padding: 0.3rem 0.6rem;
+    background: #ffffe1;
+    border: 0.1rem solid #000;
+}
+
+.chatRow {
     flex: 1;
     min-height: 0;
     display: flex;
-    gap: 0.4rem;
+    gap: 0.6rem;
 }
 
 .sessions {
@@ -82,175 +370,106 @@
     flex-direction: column;
     min-height: 0;
     background: #fff;
-    border: 0.1rem solid #7f9db9;
-}
-
-.conversation {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    background: #fff;
-    border: 0.1rem solid #7f9db9;
-}
-
-.paneTitle {
-    margin: 0;
-    padding: 0.3rem 0.6rem;
-    font-weight: bold;
-    background: linear-gradient(#e4efff, #c3d6f4);
-    border-bottom: 0.1rem solid #7f9db9;
-    white-space: nowrap;
+    border: 0.1rem solid $blue-border;
+    border-radius: 0.3rem;
     overflow: hidden;
-    text-overflow: ellipsis;
-}
 
-.input {
-    width: 100%;
-    margin: 0;
-    padding: 0.3rem 0.5rem;
-    border: 0;
-    border-bottom: 0.1rem solid #7f9db9;
-    background: #fff;
-    color: #000;
-    font: inherit;
-
-    &:focus {
-        outline: none;
-        background: #fffef0;
+    h3 {
+        margin: 0;
+        padding: 0.3rem 0.6rem;
+        font-weight: bold;
+        color: #0a2a6b;
+        background: linear-gradient(#f4f8fe, #d7e5f8);
+        border-bottom: 0.1rem solid #b7cbec;
     }
 }
 
-.list {
-    flex: 1;
-    min-height: 0;
-}
-
-.listItem {
+.sessionItem {
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    width: 100%;
-    padding: 0.3rem 0.6rem;
+    flex-direction: column;
+    align-items: flex-start;
+    width: calc(100% - 0.6rem);
+    margin: 0.1rem 0.3rem;
+    padding: 0.2rem 0.5rem;
+    border: 0.1rem solid transparent;
+    border-radius: 0.2rem;
     text-align: left;
     cursor: default;
-    color: inherit;
+    color: #000;
+
+    small {
+        font-size: 0.95rem;
+        color: #5a6c8a;
+    }
 
     span {
+        max-width: 100%;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
     &:hover {
-        background: #e8f0fb;
-
-        @include theme-color("green") {
-            background: #eef0dc;
-        }
+        background: #eef4fd;
     }
 
     &[data-selected="true"] {
-        @include selected;
+        @include selected-row;
     }
 }
 
-.hit {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-
-    small {
-        font-size: 0.95rem;
-        opacity: 0.75;
-    }
-}
-
-.muted {
-    padding: 0.6rem;
-    color: #7a7a7a;
-}
-
-.header {
-    display: flex;
-    align-items: stretch;
-    margin-bottom: 0.4rem;
-    background: #fff;
-    border: 0.1rem solid #7f9db9;
-}
-
-.headerTitle {
+.history {
     flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
-    padding: 0.3rem 0.6rem;
+    min-height: 0;
+    background: #fff;
+    border: 0.1rem solid $blue-border;
+    border-radius: 0.3rem;
     overflow: hidden;
+}
 
-    strong,
-    span {
+.avatars {
+    width: 10.4rem;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+
+    p {
+        max-width: 100%;
+        margin: 0 0 0.8rem;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-    }
-
-    span {
+        color: #36527f;
         font-size: 1rem;
-        color: #5a5a5a;
-    }
-}
-
-.header .input {
-    width: 20rem;
-    border-bottom: 0;
-    border-left: 0.1rem solid #7f9db9;
-}
-
-.warning {
-    margin: 0 0 0.4rem;
-    padding: 0.3rem 0.6rem;
-    background: #ffffe1;
-    border: 0.1rem solid #000;
-}
-
-.sessionBar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.2rem 0.4rem;
-    background: linear-gradient(#e4efff, #c3d6f4);
-    border-bottom: 0.1rem solid #7f9db9;
-
-    button {
-        padding: 0 0.6rem;
-        cursor: pointer;
-
-        &:disabled {
-            opacity: 0.35;
-            cursor: default;
-        }
     }
 }
 
 .conversationBody {
-    padding: 0.6rem 0.8rem;
+    padding: 0.8rem 1rem;
     user-select: text;
     cursor: text;
     word-break: break-word;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    font-size: 1.2rem;
 }
 
 .sender {
-    margin: 0.6rem 0 0.1rem;
-    color: #5a5a5a;
+    margin: 0.7rem 0 0.1rem;
+    color: #777;
 }
 
 .time {
     font-size: 1rem;
+    color: #999;
 }
 
 .message {
-    margin: 0 0 0 1.2rem;
+    margin: 0 0 0.1rem 1.4rem;
     white-space: pre-wrap;
 
     &[data-focus="true"] {
@@ -263,22 +482,30 @@
     }
 }
 
+.emoticon {
+    font-size: 1.5rem;
+    line-height: 1;
+    vertical-align: -0.15rem;
+}
+
 .system {
-    margin: 0.5rem 0;
-    padding-left: 0.4rem;
-    border-left: 0.2rem solid #b8c8e6;
-    color: #6a6a6a;
-    font-style: italic;
+    margin: 0.7rem 0;
+    padding: 0.3rem 0.6rem;
+    background: #f3f6fb;
+    border-top: 0.1rem solid #dbe4f2;
+    border-bottom: 0.1rem solid #dbe4f2;
+    color: #6a7686;
+}
+
+.lastMessage {
+    margin: 1.2rem 0 0;
+    padding-top: 0.5rem;
+    border-top: 0.1rem solid #e3e8f0;
+    color: #888;
+    font-size: 1.05rem;
 }
 
 .placeholder {
-    margin: auto;
-    padding: 1rem;
-    text-align: center;
-    color: #5a5a5a;
-}
-
-.empty {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -287,35 +514,20 @@
     gap: 0.8rem;
     padding: 2rem;
     text-align: center;
+    color: #36527f;
     background: #fff;
+    border: 0.1rem solid $blue-border;
+    border-radius: 0.3rem;
 
     h2 {
+        margin: 0;
         font-size: 1.6rem;
         font-weight: bold;
-        margin: 0;
+        color: #0a2a6b;
     }
 
     p {
-        max-width: 42rem;
-        color: #444;
-    }
-}
-
-.emptyActions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    justify-content: center;
-
-    button {
-        padding: 0.4rem 1.2rem;
-        border: 0.1rem solid #003c74;
-        border-radius: 0.3rem;
-        background: linear-gradient(#fff, #ece9d8);
-        cursor: pointer;
-
-        &:hover {
-            border-color: #f90;
-        }
+        max-width: 38rem;
+        line-height: 1.5;
     }
 }

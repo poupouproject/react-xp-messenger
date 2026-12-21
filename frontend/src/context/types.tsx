@@ -60,6 +60,8 @@ export interface Application {
     showOnTaskbar?: boolean;
     // Keep the size the person gave the window (localStorage) for the next time it opens
     rememberSize?: boolean;
+    // An icon that does something instead of opening a window (double-click)
+    action?: "toggleCRT";
 }
 
 export type File = AbsoluteObject & {

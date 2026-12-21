@@ -32,6 +32,7 @@ export const reducer = (state: State, action: Action): State => {
     case "SET_IS_CLIPPY_MINIMISED":
         return { ...state, isClippyMinimised: action.payload };
     case "SET_IS_CRT_ENABLED": 
+        localStorage.setItem("xp-crt", String(action.payload));
         return { ...state, isCRTEnabled: action.payload };
     case "SET_THEME_COLOR":
         return { ...state, themeColor: action.payload };
@@ -58,7 +59,7 @@ export const initialState: State = {
     initiationStage: 0,
     isInitialBoot: true,
     transitionLabel: "",
-    isCRTEnabled: false,
+    isCRTEnabled: typeof window !== "undefined" && localStorage.getItem("xp-crt") === "true",
     themeColor: "blue",
     recycledItems: [...filesJSON.recycleBin],
     isClippyMinimised: typeof window !== "undefined" && sessionStorage.getItem("isClippyMinimised") === "true",

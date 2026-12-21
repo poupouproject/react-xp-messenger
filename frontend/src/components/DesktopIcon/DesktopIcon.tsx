@@ -24,7 +24,7 @@ type DesktopIconProps = {
 const applications = applicationsJSON as unknown as Record<string, Application>;
 
 const DesktopIcon = ({ appId, id, position, selectedIds, setSelectedIds, moveIcons, label, content, iconSrc }: DesktopIconProps) => {
-    const { currentWindows, recycledItems, savedImages, dispatch } = useContext();
+    const { currentWindows, recycledItems, savedImages, isCRTEnabled, dispatch } = useContext();
     const desktopIconRef = useRef<HTMLButtonElement | null>(null);
     const isActive = selectedIds.includes(id);
     const appData = applications[appId];
@@ -123,6 +123,11 @@ const DesktopIcon = ({ appId, id, position, selectedIds, setSelectedIds, moveIco
 
     const onDoubleClickHandler = () => {
         if (link) return window.open(link, "_blank", "noopener,noreferrer");
+        if (appData?.action === "toggleCRT") {
+            dispatch({ type: "SET_IS_CRT_ENABLED", payload: !isCRTEnabled });
+            setSelectedIds([]);
+            return;
+        }
 
         openApplication(appId, currentWindows, dispatch, content);
         setSelectedIds([]);
@@ -136,7 +141,7 @@ const DesktopIcon = ({ appId, id, position, selectedIds, setSelectedIds, moveIco
     return (
         <button ref={desktopIconRef} className={styles.desktopIcon} data-icon-id={id} data-app-id={appId} data-selected={isActive} data-link={!!link} onClick={onClickHandler} onPointerDown={onPointerDown} onDoubleClick={onDoubleClickHandler} style={{ top: position?.top, right: position?.right, bottom: position?.bottom, left: position?.left }}>
             <span style={{ maskImage: imageMask }}><img src={iconImage} width="50" draggable={false} style={iconSrc ? { padding: 0, width: "auto", height: "3rem", maxWidth: "5.5rem", objectFit: "contain", background: "#fff" } : undefined} /></span>
-            <div className="relative w-full flex justify-center"><h4 className="text-center">{label ?? name ?? title}</h4></div>
+            <div className="relative w-full flex justify-center"><h4 className="text-center">{label ?? (appData?.action === "toggleCRT" ? `Effet CRT : ${isCRTEnabled ? "activé" : "désactivé"}` : (name ?? title))}</h4></div>
         </button>
     );
 };

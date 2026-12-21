@@ -5,13 +5,13 @@ import styles from "./Setting.module.scss";
 import type { themeColor } from "../../../context/types";
 
 const Setting = () => {
-    const { currentWindows, wallpaper, themeColor, dispatch } = useContext();
+    const { currentWindows, wallpaper, themeColor, isCRTEnabled, dispatch } = useContext();
 
     const tabMenuRef = useRef<HTMLElement | null>(null);
     const zoomRangeRef = useRef<HTMLInputElement | null>(null);
     
     const [selectedWallpaper, setSelectedWallpaper] = useState(wallpaper);
-    const [enableCRT, setEnableCRT] = useState(false);
+    const [enableCRT, setEnableCRT] = useState(isCRTEnabled);
     const [selectedThemeColor, setSelectedThemeColor] = useState<themeColor>("blue");
     const [selectedTab, setSelectedTab] = useState<string | undefined>("desktop");
     const [zoomValue, setZoomValue] = useState(10);

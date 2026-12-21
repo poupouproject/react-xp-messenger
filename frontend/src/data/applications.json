@@ -173,6 +173,11 @@
         "icon": "/icon__directory.png",
         "content": "placeholder"
     },
+    "crtToggle": {
+        "title": "Effet CRT",
+        "iconLarge": "/icon__desktop--large.png",
+        "action": "toggleCRT"
+    },
     "gitHubMine": {
         "title": "GitHub (ce projet)",
         "iconLarge": "/icon__github--large.png",

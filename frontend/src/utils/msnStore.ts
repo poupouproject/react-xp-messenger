@@ -123,3 +123,14 @@ export const contactLabel = (state: Snapshot, contact: MsnContact): string => {
     const load = state.loads[contact.id];
     return (load?.status === "ready" && load.log.sides[contactSideOf(state, contact.id)].last) || contact.name;
 };
+
+// My pseudo for the window header: the one I had in the most recent conversation
+export const ownerNickname = (state: Snapshot): string => {
+    let best: { time: number; nick: string } | null = null;
+    for (const [id, load] of Object.entries(state.loads)) {
+        if (load.status !== "ready" || load.log.last === null) continue;
+        const nick = load.log.sides[ownerSideOf(state, id)].last;
+        if (nick && (!best || load.log.last > best.time)) best = { time: load.log.last, nick };
+    }
+    return best?.nick ?? "";
+};

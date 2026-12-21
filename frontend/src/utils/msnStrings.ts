@@ -10,7 +10,8 @@ export const t = {
     menuHelp: "Aide",
     openFolder: "Ouvrir un dossier d'historique…",
     openFiles: "Ouvrir des fichiers .xml…",
-    close: "Fermer l'historique chargé",
+    close: "Se déconnecter",
+    signIn: "Se connecter (ouvrir un dossier d'historique)…",
     exit: "Quitter",
     about: "À propos de l'historique",
 
@@ -55,6 +56,11 @@ export const t = {
     unknownDate: "Date inconnue",
     pickConversation: "Conversation introuvable : rouvrez l'historique.",
     loadingFile: "Lecture du fichier…",
+    online: "En ligne",
+    signingIn: "Connexion en cours…",
+    signInProgress: (done: number, total: number) => `Lecture de l'historique : ${done} / ${total}`,
+    folderHint: "Le dossier « Historique » de MSN (Mes documents\\Mes fichiers reçus\\…\\Historique)",
+    fileCount: (count: number) => `${count} fichier${count > 1 ? "s" : ""}`,
     pickSession: "Choisir une session",
     unavailable: "Non disponible dans un historique archivé",
 };

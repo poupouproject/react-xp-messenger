@@ -4,13 +4,14 @@ import { closeWindow, generateUniqueId, updateCurrentActiveWindow } from "../../
 import { stripEmoticons } from "../../../utils/msnEmoticons";
 import { formatDate, groupLetter, monthFormatter } from "../../../utils/msnFormat";
 import { stripPlusCodes } from "../../../utils/msnPlus";
-import { addLogFiles, clearLogs, contactLabel, contactSideOf, loadContact, useMsnStore } from "../../../utils/msnStore";
+import { addLogFiles, clearLogs, contactLabel, contactSideOf, loadContact, ownerNickname, useMsnStore } from "../../../utils/msnStore";
 import { t } from "../../../utils/msnStrings";
 import { AddBuddyIcon, Buddy, DefaultAvatar, InfoIcon } from "../../Msn/MsnIcons";
 import MsnText from "../../Msn/MsnText";
 import WindowMenu from "../../WindowMenu/WindowMenu";
 import XPScrollbars from "../../XPScrollbars/XPScrollbars";
 import styles from "./Messenger.module.scss";
+import MessengerSignIn from "./MessengerSignIn";
 import type { MsnContact } from "../../../utils/msnStore";
 import type { WindowMenuDef } from "../../WindowMenu/WindowMenu";
 import type { ChangeEvent, DragEvent } from "react";
@@ -91,12 +92,17 @@ const Messenger = ({ id }: MessengerProps) => {
     const pickFolder = () => folderInputRef.current?.click();
     const pickFiles = () => filesInputRef.current?.click();
 
+    // Signed out until history is chosen, "signing in" while the files are read
+    const pending = contacts.filter((contact) => !loads[contact.id] || loads[contact.id].status === "loading").length;
+    const phase = !contacts.length ? "signedOut" : pending ? "signingIn" : "signedIn";
+    const ownerNick = ownerNickname(store);
+
     const menus: WindowMenuDef[] = [
         { label: t.menuFile, items: [
-            { label: t.openFolder, onClick: pickFolder },
+            ...(phase === "signedOut" ? [{ label: t.signIn, onClick: pickFolder }] : [{ label: t.openFolder, onClick: pickFolder }]),
             { label: t.openFiles, onClick: pickFiles },
             { separator: true },
-            { label: t.close, onClick: () => { clearLogs(); setSelectedId(null); }, disabled: !contacts.length },
+            { label: t.close, onClick: () => { clearLogs(); setSelectedId(null); setFilter(""); }, disabled: phase !== "signedIn" },
             { separator: true },
             { label: t.exit, onClick: () => { if (id !== undefined) closeWindow(id, currentWindows, dispatch); } },
         ] },
@@ -118,86 +124,90 @@ const Messenger = ({ id }: MessengerProps) => {
             <input ref={folderInputRef} type="file" multiple hidden onChange={onInputChange} />
             <input ref={filesInputRef} type="file" accept=".xml,text/xml" multiple hidden onChange={onInputChange} />
 
-            <div className={styles.body}>
-                <section className={styles.profile}>
-                    <div className={styles.brand}>
-                        <span className={styles.expand} />
-                        <img src="/icon__msn--large.png" width={18} height={18} alt="" />
-                        <strong>{t.appName}</strong>
-                    </div>
-                    <div className={styles.profileRow}>
-                        <div className={styles.avatarFrame}><DefaultAvatar hue={210} className={styles.avatarImage} /></div>
-                        <div className={styles.profileText}>
-                            <strong>{t.ownerName} <span>{t.ownerStatus}</span></strong>
-                            <em>{t.ownerMessage}</em>
+            {phase !== "signedIn" ? (
+                <MessengerSignIn progress={phase === "signingIn" ? { done: contacts.length - pending, total: contacts.length } : null} onSignIn={addLogFiles} />
+            ) : (
+                <div className={styles.body}>
+                    <section className={styles.profile}>
+                        <div className={styles.brand}>
+                            <span className={styles.expand} />
+                            <img src="/icon__msn--large.png" width={18} height={18} alt="" />
+                            <strong>{t.appName}</strong>
                         </div>
-                    </div>
-                </section>
-
-                <section className={styles.contactsPanel}>
-                    <div className={styles.buddyTab}><Buddy size={34} /></div>
-                    <div className={styles.contactsHead}>
-                        <button type="button" className={styles.infoBar} onClick={pickFolder}><InfoIcon /> <span>{t.infoBar}</span></button>
-                        <button type="button" className={styles.addContact} onClick={pickFiles}><AddBuddyIcon /> <span>{t.addContact}</span></button>
-                        <input className={styles.filter} type="search" placeholder={t.filterContacts} value={filter} onChange={(event) => setFilter(event.target.value)} disabled={!contacts.length} />
-                    </div>
-
-                    <XPScrollbars className={styles.list} contentClassName="h-full">
-                        <div className={styles.groups}>
-                            {!contacts.length && <p className={styles.muted}>{t.emptyList}</p>}
-                            {groups.map(([letter, members]) => {
-                                const isCollapsed = collapsed[letter] && !filter;
-                                return (
-                                    <section key={letter}>
-                                        <button type="button" className={styles.groupHeader} onClick={() => setCollapsed((current) => ({ ...current, [letter]: !current[letter] }))}>
-                                            <span className={styles.caret} data-collapsed={!!isCollapsed} />
-                                            {letter} ({members.length})
-                                        </button>
-                                        {!isCollapsed && (
-                                            <ul>
-                                                {members.map((contact) => {
-                                                    const load = loads[contact.id];
-                                                    const log = (load?.status === "ready") ? load.log : null;
-                                                    return (
-                                                        <li key={contact.id}>
-                                                            <button
-                                                                type="button"
-                                                                className={styles.contact}
-                                                                data-selected={contact.id === selectedId}
-                                                                title={log ? `${stripPlusCodes(log.sides[contactSideOf(store, contact.id)].last)} <${contact.name}>${log.last != null ? `\n${t.lastSeen(formatDate(log.last, monthFormatter))}` : ""}` : contact.name}
-                                                                onClick={() => setSelectedId(contact.id)}
-                                                                onDoubleClick={() => openConversation(contact)}
-                                                                onKeyDown={(event) => { if (event.key === "Enter") openConversation(contact); }}
-                                                            >
-                                                                <span className={styles.contactIcon}><Buddy status={load?.status === "ready" ? "online" : "offline"} /></span>
-                                                                <span className={styles.contactLine}>
-                                                                    <span className={styles.contactName}><MsnText text={log ? contactLabel(store, contact) : contact.name} /></span>
-                                                                    {log && <span className={styles.status}> {t.messagesCount(log.messageCount)}</span>}
-                                                                    {load?.status === "loading" && <span className={styles.status}> {t.loading}</span>}
-                                                                    {load?.status === "error" && <span className={styles.status}> {t.error}</span>}
-                                                                </span>
-                                                            </button>
-                                                        </li>
-                                                    );
-                                                })}
-                                            </ul>
-                                        )}
-                                    </section>
-                                );
-                            })}
-                            {!!contacts.length && !groups.length && <p className={styles.muted}>{t.noMatch}</p>}
+                        <div className={styles.profileRow}>
+                            <div className={styles.avatarFrame}><DefaultAvatar hue={210} className={styles.avatarImage} /></div>
+                            <div className={styles.profileText}>
+                                <strong title={ownerNick ? stripPlusCodes(ownerNick) : undefined}>{ownerNick ? <MsnText text={ownerNick} /> : t.ownerName} <span className={styles.ownerStatus}>({t.online})</span></strong>
+                                <em>{t.ownerMessage}</em>
+                            </div>
                         </div>
-                    </XPScrollbars>
-                </section>
+                    </section>
 
-                <footer className={styles.banner}>
-                    <img src="/icon__msn--large.png" width={34} height={34} alt="" />
-                    <div>
-                        <strong>{t.appName}</strong>
-                        <span>{t.footerCount(contacts.length)}</span>
-                    </div>
-                </footer>
-            </div>
+                    <section className={styles.contactsPanel}>
+                        <div className={styles.buddyTab}><Buddy size={34} /></div>
+                        <div className={styles.contactsHead}>
+                            <button type="button" className={styles.infoBar} onClick={pickFolder}><InfoIcon /> <span>{t.infoBar}</span></button>
+                            <button type="button" className={styles.addContact} onClick={pickFiles}><AddBuddyIcon /> <span>{t.addContact}</span></button>
+                            <input className={styles.filter} type="search" placeholder={t.filterContacts} value={filter} onChange={(event) => setFilter(event.target.value)} disabled={!contacts.length} />
+                        </div>
+
+                        <XPScrollbars className={styles.list} contentClassName="h-full">
+                            <div className={styles.groups}>
+                                {!contacts.length && <p className={styles.muted}>{t.emptyList}</p>}
+                                {groups.map(([letter, members]) => {
+                                    const isCollapsed = collapsed[letter] && !filter;
+                                    return (
+                                        <section key={letter}>
+                                            <button type="button" className={styles.groupHeader} onClick={() => setCollapsed((current) => ({ ...current, [letter]: !current[letter] }))}>
+                                                <span className={styles.caret} data-collapsed={!!isCollapsed} />
+                                                {letter} ({members.length})
+                                            </button>
+                                            {!isCollapsed && (
+                                                <ul>
+                                                    {members.map((contact) => {
+                                                        const load = loads[contact.id];
+                                                        const log = (load?.status === "ready") ? load.log : null;
+                                                        return (
+                                                            <li key={contact.id}>
+                                                                <button
+                                                                    type="button"
+                                                                    className={styles.contact}
+                                                                    data-selected={contact.id === selectedId}
+                                                                    title={log ? `${stripPlusCodes(log.sides[contactSideOf(store, contact.id)].last)} <${contact.name}>${log.last != null ? `\n${t.lastSeen(formatDate(log.last, monthFormatter))}` : ""}` : contact.name}
+                                                                    onClick={() => setSelectedId(contact.id)}
+                                                                    onDoubleClick={() => openConversation(contact)}
+                                                                    onKeyDown={(event) => { if (event.key === "Enter") openConversation(contact); }}
+                                                                >
+                                                                    <span className={styles.contactIcon}><Buddy status={load?.status === "ready" ? "online" : "offline"} /></span>
+                                                                    <span className={styles.contactLine}>
+                                                                        <span className={styles.contactName}><MsnText text={log ? contactLabel(store, contact) : contact.name} /></span>
+                                                                        {log && <span className={styles.status}> {t.messagesCount(log.messageCount)}</span>}
+                                                                        {load?.status === "loading" && <span className={styles.status}> {t.loading}</span>}
+                                                                        {load?.status === "error" && <span className={styles.status}> {t.error}</span>}
+                                                                    </span>
+                                                                </button>
+                                                            </li>
+                                                        );
+                                                    })}
+                                                </ul>
+                                            )}
+                                        </section>
+                                    );
+                                })}
+                                {!!contacts.length && !groups.length && <p className={styles.muted}>{t.noMatch}</p>}
+                            </div>
+                        </XPScrollbars>
+                    </section>
+
+                    <footer className={styles.banner}>
+                        <img src="/icon__msn--large.png" width={34} height={34} alt="" />
+                        <div>
+                            <strong>{t.appName}</strong>
+                            <span>{t.footerCount(contacts.length)}</span>
+                        </div>
+                    </footer>
+                </div>
+            )}
         </div>
     );
 };

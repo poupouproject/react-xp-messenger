@@ -13,7 +13,7 @@ npm run emoticons   # optionnel : télécharge les vrais émoticônes MSN (voir 
 npm run dev
 ```
 
-Puis : Démarrer → *MSN Messenger* → cliquer sur la barre jaune (ou Fichier → *Ouvrir un dossier d'historique…*, ou glisser-déposer des fichiers `.xml`), puis double-cliquer un contact pour ouvrir la conversation.
+Puis : Démarrer → *MSN Messenger*. Dans la fenêtre de connexion, choisir le **Dossier d'historique** ou des **Fichiers .xml** (ou glisser-déposer des fichiers `.xml`), puis **Connexion**. Double-cliquer un contact ouvre la conversation ; Fichier → *Se déconnecter* ramène à la fenêtre de connexion.
 Les fichiers sont lus uniquement dans le navigateur : rien n'est envoyé ni enregistré.
 
 ## Émoticônes MSN

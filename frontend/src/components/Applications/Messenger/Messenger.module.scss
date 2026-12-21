@@ -58,9 +58,12 @@
     gap: 0.8rem;
 }
 
+// No intrinsic width: a long pseudo is cut instead of widening the window
 .profileText {
     display: flex;
     flex-direction: column;
+    flex: 1;
+    width: 0;
     min-width: 0;
     gap: 0.3rem;
 
@@ -70,7 +73,7 @@
         text-overflow: ellipsis;
         white-space: nowrap;
 
-        span {
+        .ownerStatus {
             font-weight: normal;
             color: #8896ae;
         }

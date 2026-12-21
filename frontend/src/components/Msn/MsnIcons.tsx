@@ -169,3 +169,41 @@ export const FlagIcon = () => (
         <path d="M5.5 7.5c1.5 1.2 3 1.2 4.5 0l-.5 4c-1.5 1.2-3 1.2-4.5 0z" fill="#f5b819" />
     </svg>
 );
+
+// Two Messenger buddies, green in front of blue (original drawing). Spins
+// gently while "signing in"; "faded" is the pale version filling the corner
+// of the sign-in window.
+export const BuddyLogo = ({ className, spinning = false, faded = false }: { className?: string; spinning?: boolean; faded?: boolean }) => {
+    const blue = faded ? "#d3dbec" : "url(#msn-buddy-blue)";
+    const green = faded ? "#dde3f0" : "url(#msn-buddy-green)";
+    const blueStroke = faded ? "none" : "#16508f";
+    const greenStroke = faded ? "none" : "#1e6a1e";
+    return (
+        <svg viewBox="0 0 96 96" className={className} aria-hidden="true">
+            {!faded && (
+                <defs>
+                    <radialGradient id="msn-buddy-blue" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stopColor="#9fd4ff" /><stop offset="1" stopColor="#1d6fc4" /></radialGradient>
+                    <radialGradient id="msn-buddy-green" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stopColor="#a6ec8a" /><stop offset="1" stopColor="#2b8f2b" /></radialGradient>
+                </defs>
+            )}
+            <g>
+                {spinning && <animateTransform attributeName="transform" type="rotate" values="-6 48 60;6 48 60;-6 48 60" dur="1.4s" repeatCount="indefinite" />}
+                <path d="M46 90c-2-18 6-30 20-30s22 12 20 30z" fill={blue} stroke={blueStroke} strokeWidth="1.2" />
+                <circle cx="66" cy="42" r="14" fill={blue} stroke={blueStroke} strokeWidth="1.2" />
+                <path d="M8 92c-2-22 9-34 26-34s28 12 26 34z" fill={green} stroke={greenStroke} strokeWidth="1.2" />
+                <circle cx="34" cy="35" r="17" fill={green} stroke={greenStroke} strokeWidth="1.2" />
+                {!faded && <ellipse cx="28" cy="27" rx="6.5" ry="3.8" fill="#fff" opacity="0.55" />}
+            </g>
+        </svg>
+    );
+};
+
+// Small key-and-person mark before "Microsoft Passport Network" (original drawing)
+export const PassportIcon = () => (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ display: "block" }}>
+        <path d="M1 15c0-3.6 1.8-5.4 4.6-5.4s4.6 1.8 4.6 5.4z" fill="#5a6f99" />
+        <circle cx="5.6" cy="5.4" r="2.8" fill="#5a6f99" />
+        <path d="M10 15c0-2.8 1.4-4.3 3-4.3S15.5 12 15.5 15z" fill="#9aa9c6" />
+        <circle cx="12.8" cy="7.6" r="2.1" fill="#9aa9c6" />
+    </svg>
+);

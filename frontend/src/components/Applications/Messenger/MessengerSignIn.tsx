@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createDemoFiles } from "../../../data/msnDemo";
 import { t } from "../../../utils/msnStrings";
 import { BuddyLogo, FlagIcon, PassportIcon } from "../../Msn/MsnIcons";
 import styles from "./MessengerSignIn.module.scss";
@@ -85,6 +86,7 @@ const MessengerSignIn = ({ progress, onSignIn }: MessengerSignInProps) => {
             )}
 
             <div className={styles.links}>
+                <button type="button" className={styles.demoLink} onClick={() => onSignIn(createDemoFiles())} title={t.demoHint}>{t.demo}</button>
                 <span title={t.unavailable}>Vous avez oublié votre mot de passe ?</span>
                 <span className={styles.linkRow}>
                     <span title={t.unavailable}>État du service</span>

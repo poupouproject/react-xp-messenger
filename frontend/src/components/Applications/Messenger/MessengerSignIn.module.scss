@@ -197,6 +197,18 @@
     }
 }
 
+.demoLink {
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: bold;
+    color: #0a3a8c;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 .linkRow {
     display: flex;
     justify-content: space-between;

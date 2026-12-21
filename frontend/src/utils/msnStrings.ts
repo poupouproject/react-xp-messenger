@@ -75,5 +75,7 @@ export const t = {
     folderHint: "Le dossier « Historique » de MSN (Mes documents\\Mes fichiers reçus\\…\\Historique)",
     fileCount: (count: number) => `${count} fichier${count > 1 ? "s" : ""}`,
     pickSession: "Choisir une session",
+    demo: "Essayer la version démo (fausses conversations)",
+    demoHint: "Se connecter avec un historique inventé, sans choisir de fichiers",
     unavailable: "Non disponible dans un historique archivé",
 };

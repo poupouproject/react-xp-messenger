@@ -27,7 +27,10 @@ export interface MsnEvent {
     // Epoch ms, or null when the file carries no usable date for this event
     time: number | null;
     sessionId: number;
+    // Every sender's pseudo, joined with ", " (pseudos may contain ", " too)
     from: string;
+    // Exact pseudo of the (first) sender
+    fromNick: string;
     to: string;
     // Which of the two people in the file sent it (0 or 1; -1 when unknown).
     // Side 0 is whoever speaks first in the file: which side is "me" is decided
@@ -286,7 +289,7 @@ export const parseMsnLog = (rawXml: string): MsnLog => {
             if (toNick) remember(fromSide === 0 ? 1 : 0, toNick);
         }
 
-        const event: MsnEvent = { kind, time, sessionId, from, to, fromSide, toNick, text, style: parseStyle(textElement?.getAttribute("Style") ?? null) };
+        const event: MsnEvent = { kind, time, sessionId, from, fromNick, to, fromSide, toNick, text, style: parseStyle(textElement?.getAttribute("Style") ?? null) };
 
         let session = sessions.get(sessionId);
         if (!session) {
@@ -346,4 +349,55 @@ export const searchMsnLog = (log: MsnLog, query: string): MsnSearchHit[] => {
     }
 
     return hits;
+};
+
+// ---- Pseudo history ----------------------------------------------------------
+
+export interface MsnNickSpan {
+    nick: string;
+    // When this pseudo was first and last seen (epoch ms, null if undated)
+    from: number | null;
+    to: number | null;
+    // Where it first shows up, to jump there
+    sessionId: number;
+    eventIndex: number;
+    // Number of sessions in which it was seen
+    sessions: number;
+}
+
+// Every pseudo one side of the file had, in order, with when it was used.
+// A pseudo used again later (after another one) gets a new entry, like a
+// timeline; repeats in a row are merged. Only what each person sent counts:
+// the "To" name is the sender's client's copy of the other's pseudo, often
+// stale, and would make pseudos flip back and forth.
+export const nickHistory = (log: MsnLog, side: 0 | 1): MsnNickSpan[] => {
+    const spans: MsnNickSpan[] = [];
+    let lastSession = -1;
+
+    for (const session of log.sessions) {
+        session.events.forEach((event, eventIndex) => {
+            if (event.fromSide !== side) return;
+            const nick = event.fromNick;
+            if (!nick) return;
+
+            const current = spans[spans.length - 1];
+            if (current?.nick === nick) {
+                if (event.time !== null) current.to = event.time;
+                if (lastSession !== session.id) current.sessions++;
+            } else {
+                spans.push({ nick, from: event.time, to: event.time, sessionId: session.id, eventIndex, sessions: 1 });
+            }
+            lastSession = session.id;
+        });
+    }
+    return spans;
+};
+
+// Pseudo each side last sent something with in a session ("" if it sent nothing)
+export const lastSentNicks = (session: MsnSession | undefined): [string, string] => {
+    const nicks: [string, string] = ["", ""];
+    for (const event of session?.events ?? []) {
+        if (event.fromSide !== -1 && event.fromNick) nicks[event.fromSide] = event.fromNick;
+    }
+    return nicks;
 };

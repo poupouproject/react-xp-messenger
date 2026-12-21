@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useContext } from "../../../context/context";
 import { closeWindow } from "../../../utils/general";
-import { dayFormatter, formatDate, hueOf, shortDateFormatter, timeFormatter } from "../../../utils/msnFormat";
-import { searchMsnLog } from "../../../utils/msnLog";
+import { dateFormatter, dayFormatter, formatDate, hueOf, shortDateFormatter, timeFormatter } from "../../../utils/msnFormat";
+import { lastSentNicks, nickHistory, searchMsnLog } from "../../../utils/msnLog";
 import { stripPlusCodes } from "../../../utils/msnPlus";
 import { loadContact, ownerSideOf, toggleOwnerSwap, useMsnStore } from "../../../utils/msnStore";
 import { t } from "../../../utils/msnStrings";
@@ -21,10 +21,24 @@ interface MessengerChatProps {
     content?: unknown;
 }
 
+// Where to scroll: an event of a session, or the start of a session (eventIndex null)
+interface Focus {
+    sessionId: number;
+    eventIndex: number | null;
+}
+
 interface ConversationProps {
-    session: MsnSession;
+    // One session, or all of them one after the other
+    sessions: MsnSession[];
+    // Position of sessions[0] in the file and number of sessions, for the separators
+    firstIndex: number;
+    total: number;
+    // Separator line before each session (when showing them all)
+    separators: boolean;
+    // Last pseudo of each side before sessions[0], to show the ones changed in between
+    previousNicks: [string, string];
     query: string;
-    focusIndex: number | null;
+    focus: Focus | null;
 }
 
 const lastMessageOf = (session: MsnSession): MsnEvent | null => {
@@ -42,58 +56,78 @@ const FORMAT_TOOLS: [FormatIconName, string, boolean][] = [
     ["smiley", "", true], ["wink", "Clins d'œil", true], ["background", "", true], ["gift", "", true], ["nudge", "", false],
 ];
 
-const Conversation = ({ session, query, focusIndex }: ConversationProps) => {
+const Conversation = ({ sessions, firstIndex, total, separators, previousNicks, query, focus }: ConversationProps) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
-        if (focusIndex === null) return;
-        containerRef.current?.querySelector(`[data-event="${focusIndex}"]`)?.scrollIntoView({ block: "center" });
-    }, [focusIndex, session]);
+        if (focus === null) return;
+        const selector = (focus.eventIndex === null) ? `[data-session="${focus.sessionId}"]` : `[data-event="${focus.sessionId}:${focus.eventIndex}"]`;
+        containerRef.current?.querySelector(selector)?.scrollIntoView({ block: focus.eventIndex === null ? "start" : "center" });
+    }, [focus, sessions]);
 
     const rows: ReactNode[] = [];
-    let previous: MsnEvent | null = null;
-    // Pseudo each side had last, to point out when someone changes it mid-session
-    const knownNick: [string, string] = ["", ""];
+    // Pseudo each side had last, to point out when someone changes it: since
+    // the previous session first, then during this one
+    const knownNick: [string, string] = [...previousNicks];
 
-    session.events.forEach((event, index) => {
-        if (event.fromSide !== -1) {
-            const seen: [0 | 1, string][] = [[event.fromSide, event.from.split(", ")[0]], [event.fromSide === 0 ? 1 : 0, event.toNick]];
-            for (const [side, nick] of seen) {
-                if (!nick) continue;
-                if (knownNick[side] && knownNick[side] !== nick) {
+    sessions.forEach((session, sessionIndex) => {
+        let previous: MsnEvent | null = null;
+        const seenHere = [false, false];
+        const at = (index: number | string) => `${session.id}:${index}`;
+
+        if (separators) {
+            rows.push(
+                <div key={at("s")} data-session={session.id} className={styles.sessionSeparator}>
+                    <span>{t.separator(formatDate(session.start, dateFormatter), firstIndex + sessionIndex + 1, total, session.messageCount)}</span>
+                </div>
+            );
+        }
+
+        session.events.forEach((event, index) => {
+            if (event.fromSide !== -1) {
+                // Only the sender's own pseudo is reliable (see nickHistory)
+                const side = event.fromSide;
+                const nick = event.fromNick;
+                if (nick) {
+                    if (knownNick[side] && knownNick[side] !== nick) {
+                        rows.push(
+                            <p key={at(`n${index}`)} className={styles.nickChange}>
+                                {!seenHere[side] && <small>{t.nickChangedSince}</small>}
+                                <span><MsnText text={knownNick[side]} /></span> {t.nickChanged} <span><MsnText text={nick} /></span>
+                            </p>
+                        );
+                    }
+                    knownNick[side] = nick;
+                    seenHere[side] = true;
+                }
+            }
+
+            const isFocus = focus?.sessionId === session.id && focus.eventIndex === index;
+            if (event.kind === "message") {
+                const lastRow = rows[rows.length - 1] as { key?: string } | undefined;
+                const isSameSender = previous?.kind === "message" && previous.from === event.from && lastRow?.key?.startsWith(at("n")) !== true;
+                if (!isSameSender) {
                     rows.push(
-                        <p key={`n${index}${side}`} className={styles.system}>
-                            <MsnText text={knownNick[side]} /> {t.nickChanged} « <MsnText text={nick} /> »
+                        <p key={at(`h${index}`)} className={styles.sender} title={formatDate(event.time, shortDateFormatter)}>
+                            {event.time !== null && <small>({formatDate(event.time, timeFormatter)}) </small>}
+                            <MsnText text={event.from || "?"} /> {t.says} :
                         </p>
                     );
                 }
-                knownNick[side] = nick;
-            }
-        }
-
-        if (event.kind === "message") {
-            const isSameSender = previous?.kind === "message" && previous.from === event.from && rows[rows.length - 1] !== undefined && (rows[rows.length - 1] as { key?: string }).key?.startsWith("n") !== true;
-            if (!isSameSender) {
                 rows.push(
-                    <p key={`h${index}`} className={styles.sender} title={formatDate(event.time, shortDateFormatter)}>
-                        {event.time !== null && <small>({formatDate(event.time, timeFormatter)}) </small>}
-                        <MsnText text={event.from || "?"} /> {t.says} :
+                    <p key={at(index)} data-event={at(index)} data-focus={isFocus} className={styles.message} style={event.style} title={formatDate(event.time, shortDateFormatter)}>
+                        <MsnText text={event.text} query={query} />
                     </p>
                 );
+            } else {
+                const label = (event.kind === "join") ? t.joined
+                    : (event.kind === "leave") ? t.left
+                        : (event.kind === "invitation") ? t.invitation : t.invitationResponse;
+                const detail = (event.kind === "invitation" || event.kind === "invitationResponse") && event.text ? ` — ${event.text}` : "";
+                rows.push(<p key={at(index)} data-event={at(index)} className={styles.system}><MsnText text={event.from || "?"} /> {label}{detail}</p>);
             }
-            rows.push(
-                <p key={index} data-event={index} data-focus={index === focusIndex} className={styles.message} style={event.style} title={formatDate(event.time, shortDateFormatter)}>
-                    <MsnText text={event.text} query={query} />
-                </p>
-            );
-        } else {
-            const label = (event.kind === "join") ? t.joined
-                : (event.kind === "leave") ? t.left
-                    : (event.kind === "invitation") ? t.invitation : t.invitationResponse;
-            const detail = (event.kind === "invitation" || event.kind === "invitationResponse") && event.text ? ` — ${event.text}` : "";
-            rows.push(<p key={index} data-event={index} className={styles.system}><MsnText text={event.from || "?"} /> {label}{detail}</p>);
-        }
-        previous = event;
+            previous = event;
+        });
     });
 
     return <div ref={containerRef} className={styles.conversationBody}>{rows}</div>;
@@ -113,10 +147,14 @@ const MessengerChat = ({ id, content }: MessengerChatProps) => {
     const log = (load?.status === "ready") ? load.log : null;
 
     const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null);
-    const [focusIndex, setFocusIndex] = useState<number | null>(null);
+    const [focus, setFocus] = useState<Focus | null>(null);
+    // Every session one after the other instead of one at a time
+    const [showAll, setShowAll] = useState(false);
     const [query, setQuery] = useState("");
     const [isHitsOpen, setIsHitsOpen] = useState(false);
     const [isSessionsOpen, setIsSessionsOpen] = useState(false);
+    // Side whose pseudo history is open (under its display picture), if any
+    const [nickSide, setNickSide] = useState<0 | 1 | null>(null);
 
     useEffect(() => {
         if (contact) void loadContact(contact);
@@ -134,15 +172,36 @@ const MessengerChat = ({ id, content }: MessengerChatProps) => {
 
     const openSession = (sessionId: number, eventIndex: number | null = null) => {
         setSelectedSessionId(sessionId);
-        setFocusIndex(eventIndex);
+        // Showing them all: scroll to the session (or the event); one at a time: the session opens at its top
+        setFocus((showAll || eventIndex !== null) ? { sessionId, eventIndex } : null);
         setIsSessionsOpen(false);
         setIsHitsOpen(false);
+        setNickSide(null);
+    };
+
+    const toggleShowAll = () => {
+        const next = !showAll;
+        setShowAll(next);
+        // Keep the place: the session being read
+        setFocus(next && activeSession ? { sessionId: activeSession.id, eventIndex: null } : null);
     };
 
     const stepSession = (delta: number) => {
         const next = log?.sessions[activeIndex + delta];
         if (next) openSession(next.id);
     };
+
+    const ownerSide = contactId ? ownerSideOf(store, contactId) : 0;
+    const contactSide = ownerSide === 0 ? 1 : 0;
+    const nickSpans = useMemo(() => (log && nickSide !== null ? nickHistory(log, nickSide) : []), [log, nickSide]);
+    // Pseudos last used before this session, by each side, in any earlier session
+    const previousNicks = useMemo((): [string, string] => {
+        const nicks: [string, string] = ["", ""];
+        for (const session of log?.sessions.slice(0, activeIndex) ?? []) {
+            lastSentNicks(session).forEach((nick, side) => { if (nick) nicks[side] = nick; });
+        }
+        return nicks;
+    }, [log, activeIndex]);
 
     const menus: WindowMenuDef[] = [
         { label: t.menuFile, items: [
@@ -155,17 +214,22 @@ const MessengerChat = ({ id, content }: MessengerChatProps) => {
             { label: t.toolPrevious, onClick: () => stepSession(-1), disabled: !log || activeIndex === 0 },
             { label: t.toolNext, onClick: () => stepSession(1), disabled: !log || activeIndex === (log?.sessions.length ?? 1) - 1 },
             { separator: true },
+            { label: showAll ? t.showOne : t.showAll, onClick: () => toggleShowAll(), disabled: !log },
+            { separator: true },
+            { label: t.nickHistoryOf(t.contact), onClick: () => setNickSide(contactSide), disabled: !log },
+            { label: t.nickHistoryOf(t.me), onClick: () => setNickSide(ownerSide), disabled: !log },
+            { separator: true },
             { label: t.swapSides, onClick: () => { if (contactId) toggleOwnerSwap(contactId); } },
         ] },
         { label: t.menuTools, disabled: true },
         { label: t.menuHelp, disabled: true },
     ];
 
-    const ownerSide = contactId ? ownerSideOf(store, contactId) : 0;
-    const contactSide = ownerSide === 0 ? 1 : 0;
     // Pseudo shown in the window: the one the contact had in the session being read
-    const contactNick = activeSession?.nicks[contactSide] || log?.sides[contactSide].last || contact?.name || "";
-    const ownerNick = activeSession?.nicks[ownerSide] || log?.sides[ownerSide].last || "";
+    // (what each one sent with first: the other's copy can be stale)
+    const sentNicks = lastSentNicks(activeSession ?? undefined);
+    const contactNick = sentNicks[contactSide] || previousNicks[contactSide] || activeSession?.nicks[contactSide] || log?.sides[contactSide].last || contact?.name || "";
+    const ownerNick = sentNicks[ownerSide] || previousNicks[ownerSide] || activeSession?.nicks[ownerSide] || log?.sides[ownerSide].last || "";
     const lastMessage = activeSession ? lastMessageOf(activeSession) : null;
 
     return (
@@ -198,8 +262,9 @@ const MessengerChat = ({ id, content }: MessengerChatProps) => {
                                 <div className={styles.notice}>
                                     <InfoIcon size={14} />
                                     <button type="button" className={styles.noticeText} onClick={() => setIsSessionsOpen((open) => !open)} title={t.pickSession}>
-                                        {showHits ? t.hits(hits.length) : t.session(formatDate(activeSession.start), activeIndex + 1, log.sessions.length)}
+                                        {showHits ? t.hits(hits.length) : showAll ? t.allSessions(log.sessions.length, log.messageCount) : t.session(formatDate(activeSession.start), activeIndex + 1, log.sessions.length)}
                                     </button>
+                                    <button type="button" className={styles.showAll} data-active={showAll} onClick={toggleShowAll} title={showAll ? t.showOne : t.showAll}>{showAll ? t.showOneShort : t.showAllShort}</button>
                                     <span className={styles.noticeArrows}>
                                         <button type="button" onClick={() => stepSession(-1)} disabled={activeIndex === 0} title={t.toolPrevious} aria-label={t.toolPrevious}><span data-dir="up" /></button>
                                         <button type="button" onClick={() => stepSession(1)} disabled={activeIndex === log.sessions.length - 1} title={t.toolNext} aria-label={t.toolNext}><span data-dir="down" /></button>
@@ -237,8 +302,10 @@ const MessengerChat = ({ id, content }: MessengerChatProps) => {
                                             ))}
                                             {!hits.length && <li className={styles.muted}>{t.noMatch}</li>}
                                         </ul>
+                                    ) : showAll ? (
+                                        <Conversation key={`${contactId}:all`} sessions={log.sessions} firstIndex={0} total={log.sessions.length} separators previousNicks={["", ""]} query={query} focus={focus} />
                                     ) : (
-                                        <Conversation key={`${contactId}:${activeSession.id}`} session={activeSession} query={query} focusIndex={focusIndex} />
+                                        <Conversation key={`${contactId}:${activeSession.id}`} sessions={[activeSession]} firstIndex={activeIndex} total={log.sessions.length} separators={false} previousNicks={previousNicks} query={query} focus={focus} />
                                     )}
                                 </XPScrollbars>
                             </>
@@ -275,13 +342,37 @@ const MessengerChat = ({ id, content }: MessengerChatProps) => {
                 <div className={styles.avatars}>
                     <div className={styles.avatarPanel} title={stripPlusCodes(contactNick)}>
                         <div className={styles.avatarFrame}><DefaultAvatar hue={hueOf(contact?.name ?? contactNick)} className={styles.avatarImage} /></div>
-                        <span className={styles.arrow} />
+                        <button type="button" className={styles.arrow} data-open={nickSide === contactSide} onClick={() => setNickSide((side) => (side === contactSide ? null : contactSide))} disabled={!log} title={t.nickHistoryOf(t.contact)} aria-label={t.nickHistoryOf(t.contact)}><span /></button>
                     </div>
                     <div className={styles.avatarPanel} title={`${t.me} : ${stripPlusCodes(ownerNick)}`}>
                         <div className={styles.avatarFrame}><DefaultAvatar hue={210} className={styles.avatarImage} /></div>
-                        <span className={styles.arrow} />
+                        <button type="button" className={styles.arrow} data-open={nickSide === ownerSide} onClick={() => setNickSide((side) => (side === ownerSide ? null : ownerSide))} disabled={!log} title={t.nickHistoryOf(t.me)} aria-label={t.nickHistoryOf(t.me)}><span /></button>
                     </div>
                 </div>
+
+                {log && nickSide !== null && (
+                    <div className={styles.nickPanel} data-side={nickSide === ownerSide ? "me" : "contact"}>
+                        <h3>
+                            {t.nickHistoryTitle(nickSide === ownerSide ? t.me : (contact?.name ?? ""), nickSpans.length)}
+                            <button type="button" onClick={() => setNickSide(null)} aria-label={t.closePanel}>×</button>
+                        </h3>
+                        <XPScrollbars className={styles.list} contentClassName="h-full">
+                            <ol>
+                                {nickSpans.map((span, index) => {
+                                    const isCurrent = activeSession?.id === span.sessionId;
+                                    return (
+                                        <li key={index}>
+                                            <button type="button" className={styles.nickItem} data-selected={isCurrent} onClick={() => openSession(span.sessionId, span.eventIndex)}>
+                                                <small>{t.nickPeriod(formatDate(span.from, dayFormatter), span.to !== null && span.from !== null && formatDate(span.to, dayFormatter) !== formatDate(span.from, dayFormatter) ? formatDate(span.to, dayFormatter) : null)} · {t.sessionCount(span.sessions)}</small>
+                                                <span><MsnText text={span.nick} /></span>
+                                            </button>
+                                        </li>
+                                    );
+                                })}
+                            </ol>
+                        </XPScrollbars>
+                    </div>
+                )}
             </div>
 
             <div className={styles.statusBar}>

@@ -53,6 +53,7 @@
 // ---- Body -------------------------------------------------------------------
 
 .body {
+    position: relative;
     flex: 1;
     min-width: 0;
     min-height: 0;
@@ -61,8 +62,10 @@
     padding: 0.6rem;
 }
 
+// No intrinsic width: a long pseudo in "À :" is cut instead of widening the window
 .main {
     flex: 1;
+    width: 0;
     min-width: 0;
     min-height: 0;
     display: flex;
@@ -145,6 +148,29 @@
 
     &:hover {
         text-decoration: underline;
+    }
+}
+
+// "Tout afficher" toggle in the info bar
+.showAll {
+    flex-shrink: 0;
+    padding: 0 0.5rem;
+    border: 0.1rem solid #b9b48a;
+    border-radius: 0.2rem;
+    background: linear-gradient(#fff, #f1edcf);
+    font-size: 1rem;
+    color: #0a3a8c;
+    white-space: nowrap;
+    cursor: default;
+
+    &:hover {
+        border-color: #4a78c8;
+    }
+
+    &[data-active="true"] {
+        border-color: #4a78c8;
+        background: linear-gradient(#dfe8f8, #fff);
+        font-weight: bold;
     }
 }
 
@@ -295,6 +321,60 @@
     font-size: 1.1rem;
 }
 
+// Line between two sessions when they are all shown: the date in the middle
+.sessionSeparator {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 1.4rem 0 0.8rem;
+    color: #3d5a8c;
+    font-size: 1.05rem;
+    font-weight: bold;
+    white-space: nowrap;
+
+    &::before,
+    &::after {
+        content: "";
+        flex: 1;
+        border-top: 0.2rem solid #9bb0d6;
+        border-bottom: 0.1rem solid #dfe7f4;
+    }
+
+    span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 0.1rem 0.8rem;
+        border: 0.1rem solid #9bb0d6;
+        border-radius: 1rem;
+        background: linear-gradient(#ffffff, #e6eefb);
+    }
+
+    &:first-child {
+        margin-top: 0;
+    }
+}
+
+// "X a changé son pseudo pour Y": set apart, the funniest part of old logs
+.nickChange {
+    margin: 0.6rem 0;
+    padding: 0.4rem 0.6rem;
+    border-left: 0.3rem solid #f0b43c;
+    background: #fffbea;
+    color: #6b5a2a;
+    font-size: 1.1rem;
+
+    small {
+        display: block;
+        font-size: 1rem;
+        color: #9a8550;
+    }
+
+    span {
+        color: #000;
+    }
+}
+
 // ---- Formatting bar + typing area -------------------------------------------
 
 .compose {
@@ -443,16 +523,143 @@
     height: 100%;
 }
 
-// Small dropdown arrow at the picture's bottom-right
+// Small dropdown arrow at the picture's bottom-right: opens the pseudo history
 .arrow {
     position: absolute;
-    right: 0.5rem;
-    bottom: 0.4rem;
-    width: 0;
-    height: 0;
-    border-left: 0.35rem solid transparent;
-    border-right: 0.35rem solid transparent;
-    border-top: 0.4rem solid #4a5a78;
+    right: 0.2rem;
+    bottom: 0.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.4rem;
+    border: 0.1rem solid transparent;
+    border-radius: 0.2rem;
+    cursor: default;
+
+    span {
+        border-left: 0.35rem solid transparent;
+        border-right: 0.35rem solid transparent;
+        border-top: 0.4rem solid #4a5a78;
+    }
+
+    &:hover:not(:disabled),
+    &[data-open="true"] {
+        border-color: #7f9db9;
+        background: linear-gradient(#fff, #dfe8f6);
+    }
+}
+
+// ---- Pseudo history (opens from a display picture) --------------------------
+
+.nickPanel {
+    position: absolute;
+    top: 0.6rem;
+    right: 13.8rem;
+    z-index: 6;
+    width: 30rem;
+    max-width: calc(100% - 15rem);
+    height: calc(100% - 1.2rem);
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 0.1rem solid #7f9db9;
+    border-radius: 0.4rem;
+    box-shadow: 0.2rem 0.2rem 0.5rem rgba(0, 0, 0, 0.25);
+
+    &[data-side="me"] {
+        top: auto;
+        bottom: 0.6rem;
+    }
+
+    h3 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        margin: 0;
+        padding: 0.4rem 0.4rem 0.4rem 0.8rem;
+        border-bottom: 0.1rem solid #c9d6ea;
+        background: linear-gradient(#fbfcff, #e7eef9);
+        font-weight: bold;
+        color: #1b2a4a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        button {
+            width: 1.8rem;
+            height: 1.8rem;
+            border-radius: 0.2rem;
+            font-size: 1.4rem;
+            line-height: 1;
+            color: #4a5a78;
+            cursor: default;
+
+            &:hover {
+                background: #fff;
+                box-shadow: inset 0 0 0 0.1rem #7f9db9;
+            }
+        }
+    }
+
+    ol {
+        margin: 0.4rem 0;
+        padding: 0;
+        list-style: none;
+    }
+}
+
+.nickItem {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    width: 100%;
+    padding: 0.4rem 0.8rem 0.4rem 2.2rem;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: default;
+    color: #000;
+
+    // Timeline dot and line
+    &::before {
+        content: "";
+        position: absolute;
+        left: 0.9rem;
+        top: 0;
+        bottom: 0;
+        border-left: 0.1rem solid #c9d6ea;
+    }
+
+    &::after {
+        content: "";
+        position: absolute;
+        left: 0.6rem;
+        top: 0.8rem;
+        width: 0.7rem;
+        height: 0.7rem;
+        border-radius: 50%;
+        background: #6f8cc2;
+        box-shadow: 0 0 0 0.2rem #fff;
+    }
+
+    small {
+        font-size: 1rem;
+        color: #6a7686;
+    }
+
+    &:hover {
+        background: #eef3fb;
+    }
+
+    &[data-selected="true"] {
+        background: #fff7c9;
+
+        &::after {
+            background: #e8a33a;
+        }
+    }
 }
 
 // ---- Status bar -------------------------------------------------------------

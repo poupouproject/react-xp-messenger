@@ -3,7 +3,7 @@ import { useContext } from "../../../context/context";
 import { closeWindow } from "../../../utils/general";
 import { dayFormatter, formatDate, hueOf, shortDateFormatter, timeFormatter } from "../../../utils/msnFormat";
 import { searchMsnLog } from "../../../utils/msnLog";
-import { loadContact, useMsnStore } from "../../../utils/msnStore";
+import { loadContact, ownerSideOf, toggleOwnerSwap, useMsnStore } from "../../../utils/msnStore";
 import { t } from "../../../utils/msnStrings";
 import { Buddy, DefaultAvatar, InfoIcon, ToolIcon } from "../../Msn/MsnIcons";
 import MsnText from "../../Msn/MsnText";
@@ -42,15 +42,32 @@ const Conversation = ({ session, query, focusIndex }: ConversationProps) => {
 
     const rows: ReactNode[] = [];
     let previous: MsnEvent | null = null;
+    // Pseudo each side had last, to point out when someone changes it mid-session
+    const knownNick: [string, string] = ["", ""];
 
     session.events.forEach((event, index) => {
+        if (event.fromSide !== -1) {
+            const seen: [0 | 1, string][] = [[event.fromSide, event.from.split(", ")[0]], [event.fromSide === 0 ? 1 : 0, event.toNick]];
+            for (const [side, nick] of seen) {
+                if (!nick) continue;
+                if (knownNick[side] && knownNick[side] !== nick) {
+                    rows.push(
+                        <p key={`n${index}${side}`} className={styles.system}>
+                            <MsnText text={knownNick[side]} /> {t.nickChanged} « <MsnText text={nick} /> »
+                        </p>
+                    );
+                }
+                knownNick[side] = nick;
+            }
+        }
+
         if (event.kind === "message") {
-            const isSameSender = previous?.kind === "message" && previous.from === event.from;
+            const isSameSender = previous?.kind === "message" && previous.from === event.from && rows[rows.length - 1] !== undefined && (rows[rows.length - 1] as { key?: string }).key?.startsWith("n") !== true;
             if (!isSameSender) {
                 rows.push(
                     <p key={`h${index}`} className={styles.sender}>
                         <Buddy size={14} />
-                        <span>{event.from || "?"} {t.says} :</span>
+                        <span className={styles.senderName}><MsnText text={event.from || "?"} /></span><span> {t.says} :</span>
                         {event.time !== null && <small>({formatDate(event.time, timeFormatter)})</small>}
                     </p>
                 );
@@ -76,7 +93,8 @@ const Conversation = ({ session, query, focusIndex }: ConversationProps) => {
 // One conversation window: a single contact's history file, one session at a time
 const MessengerChat = ({ id, content }: MessengerChatProps) => {
     const { currentWindows, dispatch } = useContext();
-    const { contacts, loads } = useMsnStore();
+    const store = useMsnStore();
+    const { contacts, loads } = store;
     const searchRef = useRef<HTMLInputElement | null>(null);
 
     const contactId = (content as { contactId?: string } | undefined)?.contactId;
@@ -113,12 +131,16 @@ const MessengerChat = ({ id, content }: MessengerChatProps) => {
     const menus: WindowMenuDef[] = [
         { label: t.menuFile, items: [{ label: t.exit, onClick: () => { if (id !== undefined) closeWindow(id, currentWindows, dispatch); } }] },
         { label: "Édition", disabled: true },
-        { label: t.menuActions, disabled: true },
+        { label: t.menuActions, items: [{ label: t.swapSides, onClick: () => { if (contactId) toggleOwnerSwap(contactId); } }] },
         { label: t.menuTools, disabled: true },
         { label: t.menuHelp, disabled: true },
     ];
 
-    const contactName = log?.participants[0] ?? contact?.name ?? "";
+    const ownerSide = contactId ? ownerSideOf(store, contactId) : 0;
+    const contactSide = ownerSide === 0 ? 1 : 0;
+    // Pseudo shown in the window: the one the contact had in the session being read
+    const contactNick = activeSession?.nicks[contactSide] || log?.sides[contactSide].last || contact?.name || "";
+    const ownerNick = activeSession?.nicks[ownerSide] || log?.sides[ownerSide].last || "";
     const lastMessage = activeSession ? lastMessageOf(activeSession) : null;
     const showPanel = isSessionsOpen || isSearching;
 
@@ -143,7 +165,7 @@ const MessengerChat = ({ id, content }: MessengerChatProps) => {
                     <>
                         <div className={styles.toRow}>
                             <span>{t.to}</span>
-                            <strong>{log.participants.join(", ") || contact?.name}</strong>
+                            <strong title={contactNick}><MsnText text={contactNick} /></strong>
                             <small>&lt;{contact?.name}&gt;</small>
                         </div>
 
@@ -196,15 +218,15 @@ const MessengerChat = ({ id, content }: MessengerChatProps) => {
 
                             <div className={styles.avatars}>
                                 <div className={styles.avatarPanel}>
-                                    <div className={styles.avatarFrame}><DefaultAvatar hue={hueOf(contactName)} className={styles.avatarImage} /></div>
+                                    <div className={styles.avatarFrame}><DefaultAvatar hue={hueOf(contact?.name ?? contactNick)} className={styles.avatarImage} /></div>
                                     <span className={styles.arrow} />
                                 </div>
-                                <p>{contactName}</p>
+                                <p title={contactNick}><MsnText text={contactNick} /></p>
                                 <div className={styles.avatarPanel}>
                                     <div className={styles.avatarFrame}><DefaultAvatar hue={210} className={styles.avatarImage} /></div>
                                     <span className={styles.arrow} />
                                 </div>
-                                <p>{t.me}</p>
+                                <p title={ownerNick}>{t.me}</p>
                             </div>
                         </div>
 

@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useContext } from "../../../context/context";
 import { closeWindow, generateUniqueId, updateCurrentActiveWindow } from "../../../utils/general";
 import { formatDate, groupLetter, monthFormatter } from "../../../utils/msnFormat";
-import { addLogFiles, clearLogs, loadContact, useMsnStore } from "../../../utils/msnStore";
+import { addLogFiles, clearLogs, contactLabel, contactSideOf, loadContact, useMsnStore } from "../../../utils/msnStore";
 import { t } from "../../../utils/msnStrings";
 import { AddBuddyIcon, Buddy, DefaultAvatar, InfoIcon } from "../../Msn/MsnIcons";
+import MsnText from "../../Msn/MsnText";
 import WindowMenu from "../../WindowMenu/WindowMenu";
 import XPScrollbars from "../../XPScrollbars/XPScrollbars";
 import styles from "./Messenger.module.scss";
@@ -20,7 +21,8 @@ interface MessengerProps {
 // (double-click) starts a conversation window, like the real client.
 const Messenger = ({ id }: MessengerProps) => {
     const { currentWindows, dispatch } = useContext();
-    const { contacts, loads } = useMsnStore();
+    const store = useMsnStore();
+    const { contacts, loads } = store;
     const folderInputRef = useRef<HTMLInputElement | null>(null);
     const filesInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -36,14 +38,16 @@ const Messenger = ({ id }: MessengerProps) => {
 
     const groups = useMemo(() => {
         const needle = filter.trim().toLowerCase();
-        const visible = needle ? contacts.filter((contact) => contact.name.toLowerCase().includes(needle)) : contacts;
+        const label = (contact: MsnContact) => contactLabel(store, contact);
+        const visible = (needle ? contacts.filter((contact) => `${contact.name} ${label(contact)}`.toLowerCase().includes(needle)) : [...contacts])
+            .sort((a, b) => label(a).localeCompare(label(b), "fr", { sensitivity: "base" }));
         const byLetter = new Map<string, MsnContact[]>();
         for (const contact of visible) {
-            const letter = groupLetter(contact.name);
+            const letter = groupLetter(label(contact));
             byLetter.set(letter, [...(byLetter.get(letter) ?? []), contact]);
         }
-        return Array.from(byLetter.entries());
-    }, [contacts, filter]);
+        return Array.from(byLetter.entries()).sort(([a], [b]) => (a === "#" ? 1 : b === "#" ? -1 : a.localeCompare(b)));
+    }, [contacts, filter, store]);
 
     const openConversation = (contact: MsnContact) => {
         void loadContact(contact);
@@ -158,13 +162,13 @@ const Messenger = ({ id }: MessengerProps) => {
                                                                 type="button"
                                                                 className={styles.contact}
                                                                 data-selected={contact.id === selectedId}
-                                                                title={contact.name}
+                                                                title={log ? `${log.sides[contactSideOf(store, contact.id)].last} <${contact.name}>` : contact.name}
                                                                 onClick={() => setSelectedId(contact.id)}
                                                                 onDoubleClick={() => openConversation(contact)}
                                                                 onKeyDown={(event) => { if (event.key === "Enter") openConversation(contact); }}
                                                             >
                                                                 <Buddy status={load?.status === "ready" ? "online" : "offline"} />
-                                                                <span className={styles.contactName}>{contact.name}</span>
+                                                                <span className={styles.contactName}><MsnText text={log ? (contactLabel(store, contact)) : contact.name} /></span>
                                                                 {log && <span className={styles.status}>{t.messagesCount(log.messageCount)}</span>}
                                                                 {load?.status === "loading" && <span className={styles.status}>{t.loading}</span>}
                                                                 {load?.status === "error" && <span className={styles.status}>{t.error}</span>}

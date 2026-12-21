@@ -44,6 +44,8 @@ export const t = {
     readOnly: "Historique archivé en lecture seule.",
     repaired: "Fichier tronqué : la fin de l'historique a été ignorée.",
     me: "Moi",
+    swapSides: "Inverser « moi » et le contact",
+    nickChanged: "a changé son pseudo en",
     says: "dit",
     joined: "a rejoint la conversation.",
     left: "a quitté la conversation.",

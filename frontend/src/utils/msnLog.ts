@@ -29,6 +29,12 @@ export interface MsnEvent {
     sessionId: number;
     from: string;
     to: string;
+    // Which of the two people in the file sent it (0 or 1; -1 when unknown).
+    // Side 0 is whoever speaks first in the file: which side is "me" is decided
+    // elsewhere (see msnStore), since the file itself never says.
+    fromSide: -1 | 0 | 1;
+    // Display name ("pseudo") of the other person at that moment
+    toNick: string;
     text: string;
     style?: MsnTextStyle;
 }
@@ -38,10 +44,21 @@ export interface MsnSession {
     start: number | null;
     events: MsnEvent[];
     messageCount: number;
+    // Last display name seen for each side during this session
+    nicks: [string, string];
+}
+
+// One of the two people of a conversation file. A "FriendlyName" is the pseudo
+// the person had at that moment (and people used it as a status line), so it
+// changes over time: nicks is that history, without consecutive repeats.
+export interface MsnSide {
+    nicks: string[];
+    last: string;
 }
 
 export interface MsnLog {
     sessions: MsnSession[];
+    sides: [MsnSide, MsnSide];
     participants: string[];
     messageCount: number;
     first: number | null;
@@ -155,6 +172,30 @@ const userNames = (container: Element | null): string => {
         .join(", ");
 };
 
+const firstUser = (container: Element | null): string => container?.getElementsByTagName("User")[0]?.getAttribute("FriendlyName") ?? "";
+
+// ---- Telling the two people apart --------------------------------------------
+
+const normalizeNick = (nick: string) => nick.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+
+// 0..2: how likely two display names belong to the same person (people
+// edit their pseudo, so the beginning or some words usually survive)
+const nickSimilarity = (a: string | undefined, b: string | undefined): number => {
+    if (!a || !b) return 0;
+    const x = normalizeNick(a);
+    const y = normalizeNick(b);
+    if (!x || !y) return 0;
+    if (x === y) return 2;
+    let prefix = 0;
+    while (prefix < x.length && prefix < y.length && x[prefix] === y[prefix]) prefix++;
+    const words = new Set(x.split(" "));
+    const other = y.split(" ");
+    const shared = other.filter((word) => word.length > 1 && words.has(word)).length / Math.max(words.size, other.length);
+    return Math.max(Math.min(prefix / Math.min(x.length, y.length), 1), shared) * 1.5;
+};
+
+export const nickKey = normalizeNick;
+
 // Control characters other than tab/newline/CR are illegal in XML 1.0 but do
 // show up in 2005-era logs and would make the whole file unparseable
 // eslint-disable-next-line no-control-regex
@@ -195,6 +236,7 @@ export const parseMsnLog = (rawXml: string): MsnLog => {
     if (!doc || doc.documentElement.nodeName !== "Log") throw new Error("Ce fichier n'est pas un historique MSN Messenger valide.");
 
     const sessions = new Map<number, MsnSession>();
+    const parsed: { element: Element; kind: MsnEventKind; sessionId: number; time: number | null }[] = [];
     const participants = new Set<string>();
     let messageCount = 0;
     let first: number | null = null;
@@ -204,8 +246,22 @@ export const parseMsnLog = (rawXml: string): MsnLog => {
         const kind = EVENT_KINDS[element.nodeName];
         if (!kind) continue;
 
-        const sessionId = Number(element.getAttribute("SessionID") ?? 0) || 0;
-        const time = parseEventTime(element);
+        parsed.push({ element, kind, sessionId: Number(element.getAttribute("SessionID") ?? 0) || 0, time: parseEventTime(element) });
+    }
+
+    // Walk the events in file order (chronological) so the two people can be
+    // followed across pseudo changes
+    const lastNick: [string | undefined, string | undefined] = [undefined, undefined];
+    const sideOfNick = new Map<string, 0 | 1>();
+    const sideNicks: [string[], string[]] = [[], []];
+    const remember = (side: 0 | 1, nick: string) => {
+        if (!nick) return;
+        lastNick[side] = nick;
+        sideOfNick.set(nick, side);
+        if (sideNicks[side][sideNicks[side].length - 1] !== nick) sideNicks[side].push(nick);
+    };
+
+    for (const { element, kind, sessionId, time } of parsed) {
         const directUsers = Array.from(element.children).filter((child) => child.nodeName === "User");
         const from = userNames(element.getElementsByTagName("From")[0] ?? null) || directUsers.map((user) => user.getAttribute("FriendlyName") ?? "").filter(Boolean).join(", ");
         const to = userNames(element.getElementsByTagName("To")[0] ?? null);
@@ -213,12 +269,33 @@ export const parseMsnLog = (rawXml: string): MsnLog => {
         const file = element.getElementsByTagName("File")[0]?.textContent ?? "";
         const text = (textElement?.textContent ?? file).replace(/\r\n?/g, "\n");
 
-        const event: MsnEvent = { kind, time, sessionId, from, to, text, style: parseStyle(textElement?.getAttribute("Style") ?? null) };
+        const fromNick = firstUser(element.getElementsByTagName("From")[0] ?? null) || (directUsers[0]?.getAttribute("FriendlyName") ?? "");
+        const toNick = firstUser(element.getElementsByTagName("To")[0] ?? null);
+
+        let fromSide: -1 | 0 | 1 = -1;
+        if (fromNick) {
+            if (lastNick[0] === undefined && lastNick[1] === undefined) fromSide = 0;
+            else if (sideOfNick.has(fromNick)) fromSide = sideOfNick.get(fromNick) ?? 0;
+            else if (toNick && sideOfNick.has(toNick)) fromSide = (sideOfNick.get(toNick) === 0) ? 1 : 0;
+            else {
+                const asZero = nickSimilarity(fromNick, lastNick[0]) + nickSimilarity(toNick, lastNick[1]);
+                const asOne = nickSimilarity(fromNick, lastNick[1]) + nickSimilarity(toNick, lastNick[0]);
+                fromSide = (asOne > asZero) ? 1 : 0;
+            }
+            remember(fromSide, fromNick);
+            if (toNick) remember(fromSide === 0 ? 1 : 0, toNick);
+        }
+
+        const event: MsnEvent = { kind, time, sessionId, from, to, fromSide, toNick, text, style: parseStyle(textElement?.getAttribute("Style") ?? null) };
 
         let session = sessions.get(sessionId);
         if (!session) {
-            session = { id: sessionId, start: time, events: [], messageCount: 0 };
+            session = { id: sessionId, start: time, events: [], messageCount: 0, nicks: ["", ""] };
             sessions.set(sessionId, session);
+        }
+        if (fromSide !== -1) {
+            session.nicks[fromSide] = fromNick;
+            if (toNick) session.nicks[fromSide === 0 ? 1 : 0] = toNick;
         }
         session.events.push(event);
         if (session.start === null) session.start = time;
@@ -236,7 +313,11 @@ export const parseMsnLog = (rawXml: string): MsnLog => {
     }
 
     const ordered = Array.from(sessions.values()).sort((a, b) => (a.start ?? 0) - (b.start ?? 0) || a.id - b.id);
-    return { sessions: ordered, participants: Array.from(participants), messageCount, first, last, repaired };
+    const sides: [MsnSide, MsnSide] = [
+        { nicks: sideNicks[0], last: sideNicks[0][sideNicks[0].length - 1] ?? "" },
+        { nicks: sideNicks[1], last: sideNicks[1][sideNicks[1].length - 1] ?? "" },
+    ];
+    return { sessions: ordered, sides, participants: Array.from(participants), messageCount, first, last, repaired };
 };
 
 // ---- Search ----------------------------------------------------------------

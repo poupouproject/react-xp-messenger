@@ -17,7 +17,7 @@ Les fichiers sont lus uniquement dans le navigateur : rien n'est envoyé ni enre
 
 ## Émoticônes MSN
 
-Les 76 émoticônes d'origine sont © Microsoft : elles ne sont **pas** dans ce dépôt. `npm install` les télécharge sur ta machine (ou `npm run emoticons` pour recommencer), dans `frontend/public/emoticons/` (ignoré par git) depuis [bernzrdo/msn-emoticons](https://github.com/bernzrdo/msn-emoticons). En CI, le téléchargement est sauté : les versions publiées ne les contiennent pas. Sans elles, l'app affiche les dessins originaux du projet (`frontend/src/components/Msn/OriginalEmoticon.tsx`, 24 émoticônes courantes), puis des emoji pour les autres. La table des raccourcis est dans `frontend/src/data/msnEmoticons.json`.
+Les 76 émoticônes d'origine sont © Microsoft : elles ne sont **pas** dans ce dépôt. `npm install` les télécharge sur ta machine (ou `npm run emoticons` pour recommencer), dans `frontend/public/emoticons/` (ignoré par git) depuis [bernzrdo/msn-emoticons](https://github.com/bernzrdo/msn-emoticons). En CI, le téléchargement est sauté : les versions publiées ne les contiennent pas. Sans elles, l'app affiche les dessins originaux du projet (`frontend/src/components/Msn/OriginalEmoticon.tsx`, les 76 émoticônes). La table des raccourcis est dans `frontend/src/data/msnEmoticons.json`.
 
 ## Fichiers ajoutés
 

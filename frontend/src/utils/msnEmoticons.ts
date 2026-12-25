@@ -3,7 +3,7 @@ import emoticonsJSON from "../data/msnEmoticons.json";
 // MSN Messenger's built-in emoticons: shortcut text -> picture. The pictures
 // themselves (© Microsoft) are NOT part of this repository: `npm run emoticons`
 // downloads them into public/emoticons/. Without them the drawings
-// of OriginalEmoticon.tsx are used, then the emoji below.
+// of OriginalEmoticon.tsx are used (the emoji below are a last resort).
 
 export interface MsnEmoticon {
     file: string;

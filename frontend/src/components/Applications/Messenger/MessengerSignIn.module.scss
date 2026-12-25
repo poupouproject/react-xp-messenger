@@ -76,6 +76,7 @@
     svg {
         display: block;
         width: 100%;
+        height: auto;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -274,15 +275,11 @@
 // Big faded characters filling the bottom right corner
 .watermark {
     position: absolute;
-    right: -2rem;
+    right: -3rem;
     bottom: 1.6rem;
-    display: flex;
+    width: 23rem;
+    height: 23rem;
     pointer-events: none;
-
-    svg {
-        width: 12rem;
-        margin-left: -2rem;
-    }
 }
 
 .passport {

@@ -4,38 +4,26 @@ import type { ReactNode } from "react";
 // Microsoft assets).
 
 interface BuddyProps {
-    // Online contacts are plum, offline ones grey
+    // Online contacts are green, offline ones orange, like in the contact list
     status?: "online" | "offline";
     size?: number;
 }
 
-const FIGURE_COLORS = {
-    plum: { light: "#c79be8", base: "#7b3fa8", stroke: "#4c2370", scarf: "#ffc857" },
-    apricot: { light: "#ffd3a8", base: "#ee7b3c", stroke: "#97410f", scarf: "#2a9d9a" },
-    grey: { light: "#d9dce2", base: "#9aa1ad", stroke: "#666d79", scarf: "#c3c8d0" },
+const BUDDY_COLORS = {
+    online: { body: "#35a05a", head: "#2c7fb0", stroke: "#1b5a37" },
+    offline: { body: "#d9783a", head: "#c25a2a", stroke: "#8a3d17" },
 };
 
-type FigureTone = keyof typeof FIGURE_COLORS;
-
-// Tiny version of BuddyFigure for the 16-18 px icons: square-ish head, scarf, waving arm
-const SmallFigure = ({ tone }: { tone: FigureTone }) => {
-    const { base, stroke, scarf } = FIGURE_COLORS[tone];
+export const Buddy = ({ status = "online", size = 18 }: BuddyProps) => {
+    const { body, head, stroke } = BUDDY_COLORS[status];
     return (
-        <>
-            <path d="M12.2 12.2 15.6 8.6" stroke={stroke} strokeWidth="3" strokeLinecap="round" />
-            <path d="M12.2 12.2 15.6 8.6" stroke={base} strokeWidth="1.6" strokeLinecap="round" />
-            <path d="M5.2 9.5h7.2l1.2 6.2q.2 1.5-1.3 1.5H5.3q-1.5 0-1.3-1.5z" fill={base} stroke={stroke} strokeWidth="0.8" strokeLinejoin="round" />
-            <rect x="5" y="1" width="7.6" height="7.4" rx="2.6" fill={base} stroke={stroke} strokeWidth="0.8" transform="rotate(-8 8.8 4.7)" />
-            <rect x="4.6" y="8" width="8.4" height="2.4" rx="1.2" fill={scarf} stroke={stroke} strokeWidth="0.5" />
-        </>
+        <svg width={size} height={size} viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M2 17c0-4.6 2.7-6.8 7-6.8s7 2.2 7 6.8z" fill={body} stroke={stroke} strokeWidth="0.8" />
+            <circle cx="9" cy="5" r="3.6" fill={head} stroke={stroke} strokeWidth="0.8" />
+            <ellipse cx="7.8" cy="3.8" rx="1.3" ry="0.9" fill="#fff" opacity="0.5" />
+        </svg>
     );
 };
-
-export const Buddy = ({ status = "online", size = 18 }: BuddyProps) => (
-    <svg width={size} height={size} viewBox="0 0 18 18" aria-hidden="true">
-        <SmallFigure tone={status === "online" ? "plum" : "grey"} />
-    </svg>
-);
 
 export const InfoIcon = ({ size = 16 }: { size?: number }) => (
     <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
@@ -47,7 +35,8 @@ export const InfoIcon = ({ size = 16 }: { size?: number }) => (
 
 export const AddBuddyIcon = ({ size = 18 }: { size?: number }) => (
     <svg width={size} height={size} viewBox="0 0 18 18" aria-hidden="true">
-        <g transform="translate(-3 0)"><SmallFigure tone="plum" /></g>
+        <path d="M2 17c0-4.2 2.4-6.2 6-6.2s6 2 6 6.2z" fill="#35a05a" stroke="#1b5a37" strokeWidth="0.8" />
+        <circle cx="8" cy="5.2" r="3.3" fill="#2c7fb0" stroke="#1b5a37" strokeWidth="0.8" />
         <circle cx="13.5" cy="4.5" r="3.6" fill="#4cb34c" stroke="#26702a" strokeWidth="0.8" />
         <path d="M13.5 2.6v3.8M11.6 4.5h3.8" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
@@ -93,7 +82,9 @@ export type ConversationIconName = "invite" | "files" | "webcam" | "audio" | "ac
 
 const CONVERSATION_ICONS: Record<ConversationIconName, ReactNode> = {
     invite: <>
-        <g transform="translate(-3 4) scale(1.35)"><SmallFigure tone="plum" /></g>
+        <path d="M3 27c0-6 3.4-9 8.5-9s8.5 3 8.5 9z" fill="#35a05a" stroke="#1b5a37" strokeWidth="0.9" />
+        <circle cx="11.5" cy="10.5" r="5" fill="#2c7fb0" stroke="#1b5a37" strokeWidth="0.9" />
+        <ellipse cx="10" cy="8.8" rx="1.8" ry="1.1" fill="#fff" opacity="0.5" />
         <rect x="17" y="3" width="11" height="8" rx="2" fill="#fff" stroke="#6f8cc2" strokeWidth="0.9" />
         <path d="M19.5 6h6M19.5 8.4h4" stroke="#9fb2d6" strokeWidth="1" />
     </>,
@@ -169,38 +160,30 @@ export const FormatIcon = ({ name }: { name: FormatIconName }) => (
     <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style={{ display: "block" }}>{FORMAT_ICONS[name]}</svg>
 );
 
-// Four-colour flag after the "msn" wordmark
-export const FlagIcon = () => (
-    <svg width="14" height="13" viewBox="0 0 14 13" aria-hidden="true" style={{ display: "inline-block", verticalAlign: "top" }}>
-        <path d="M1 3c1.5-1.2 3-1.2 4.5 0L5 7C3.5 5.8 2 5.8.5 7z" fill="#e8402a" />
-        <path d="M6 3c1.5 1.2 3 1.2 4.5 0L10 7c-1.5 1.2-3 1.2-4.5 0z" fill="#4caf3a" />
-        <path d="M.5 7.5c1.5-1.2 3-1.2 4.5 0L4.5 11.5C3 10.3 1.5 10.3 0 11.5z" fill="#2f7fd8" />
-        <path d="M5.5 7.5c1.5 1.2 3 1.2 4.5 0l-.5 4c-1.5 1.2-3 1.2-4.5 0z" fill="#f5b819" />
-    </svg>
-);
-
-// One of the two characters of the sign-in window (original design): squared
-// head tilted to one side, scarf, one arm waving. "faded" is the pale version
-// filling the corner of the window.
-export const BuddyFigure = ({ tone, faded = false, className }: { tone: "plum" | "apricot"; faded?: boolean; className?: string }) => {
-    const colors = FIGURE_COLORS[tone];
-    const id = `msn-figure-${tone}`;
-    const fill = faded ? "#d9e0ef" : `url(#${id})`;
-    const stroke = faded ? "#d9e0ef" : colors.stroke;
-    const scarf = faded ? "#e9edf7" : colors.scarf;
+// Two Messenger buddies, green in front of blue (original drawing). Spins
+// gently while "signing in"; "faded" is the pale version filling the corner
+// of the sign-in window.
+export const BuddyLogo = ({ className, spinning = false, faded = false }: { className?: string; spinning?: boolean; faded?: boolean }) => {
+    const blue = faded ? "#d3dbec" : "url(#msn-buddy-blue)";
+    const green = faded ? "#dde3f0" : "url(#msn-buddy-green)";
+    const blueStroke = faded ? "none" : "#16508f";
+    const greenStroke = faded ? "none" : "#1e6a1e";
     return (
-        <svg viewBox="0 0 64 90" className={className} aria-hidden="true">
+        <svg viewBox="0 0 96 96" className={className} aria-hidden="true">
             {!faded && (
                 <defs>
-                    <linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={colors.light} /><stop offset="0.65" stopColor={colors.base} /></linearGradient>
+                    <radialGradient id="msn-buddy-blue" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stopColor="#9fd4ff" /><stop offset="1" stopColor="#1d6fc4" /></radialGradient>
+                    <radialGradient id="msn-buddy-green" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stopColor="#a6ec8a" /><stop offset="1" stopColor="#2b8f2b" /></radialGradient>
                 </defs>
             )}
-            <path d="M44 53 56 36" stroke={stroke} strokeWidth="11" strokeLinecap="round" />
-            <path d="M44 53 56 36" stroke={faded ? stroke : colors.base} strokeWidth="8.6" strokeLinecap="round" />
-            <path d="M17 44h26l6 36q1 7-6 7H17q-7 0-6-7z" fill={fill} stroke={stroke} strokeWidth="1.2" strokeLinejoin="round" />
-            <rect x="14" y="5" width="32" height="32" rx="11" fill={fill} stroke={stroke} strokeWidth="1.2" transform="rotate(-8 30 21)" />
-            <path d="M20 44 15 62l8 2 5-18z" fill={scarf} stroke={faded ? "none" : stroke} strokeWidth="0.8" strokeLinejoin="round" />
-            <rect x="13" y="37" width="34" height="9.5" rx="4.7" fill={scarf} stroke={faded ? "none" : stroke} strokeWidth="0.8" />
+            <g>
+                {spinning && <animateTransform attributeName="transform" type="rotate" values="-6 48 60;6 48 60;-6 48 60" dur="1.4s" repeatCount="indefinite" />}
+                <path d="M46 90c-2-18 6-30 20-30s22 12 20 30z" fill={blue} stroke={blueStroke} strokeWidth="1.2" />
+                <circle cx="66" cy="42" r="14" fill={blue} stroke={blueStroke} strokeWidth="1.2" />
+                <path d="M8 92c-2-22 9-34 26-34s28 12 26 34z" fill={green} stroke={greenStroke} strokeWidth="1.2" />
+                <circle cx="34" cy="35" r="17" fill={green} stroke={greenStroke} strokeWidth="1.2" />
+                {!faded && <ellipse cx="28" cy="27" rx="6.5" ry="3.8" fill="#fff" opacity="0.55" />}
+            </g>
         </svg>
     );
 };

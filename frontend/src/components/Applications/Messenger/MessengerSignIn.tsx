@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createDemoFiles } from "../../../data/msnDemo";
 import { t } from "../../../utils/msnStrings";
-import { BuddyFigure, PassportIcon } from "../../Msn/MsnIcons";
+import { Buddy, BuddyLogo, PassportIcon } from "../../Msn/MsnIcons";
 import styles from "./MessengerSignIn.module.scss";
 import type { ChangeEvent } from "react";
 
@@ -56,9 +56,9 @@ const MessengerSignIn = ({ progress, onSignIn, onCancel }: MessengerSignInProps)
                 <img src="/icon__msn--large.png" width={20} height={20} alt="" />
                 <strong>{t.appName}</strong>
             </header>
-            <div className={styles.watermark}><BuddyFigure tone="plum" faded /><BuddyFigure tone="apricot" faded /></div>
+            <BuddyLogo className={styles.watermark} faded />
 
-            <div className={styles.logoFrame}><BuddyFigure tone="plum" /></div>
+            <div className={styles.logoFrame}><BuddyLogo /></div>
 
             <form className={styles.column} onSubmit={(event) => { event.preventDefault(); signIn(); }}>
                 <fieldset disabled={!!progress}>
@@ -90,8 +90,8 @@ const MessengerSignIn = ({ progress, onSignIn, onCancel }: MessengerSignInProps)
                         <div className={styles.connecting} role="status" title={t.signInProgress(progress.done, progress.total)}>
                             {t.signingIn}
                             <div className={styles.carousel}>
-                                <span><BuddyFigure tone="plum" /></span>
-                                <span><BuddyFigure tone="apricot" /></span>
+                                <span><Buddy /></span>
+                                <span><Buddy /></span>
                             </div>
                         </div>
                         <button key="cancel" type="button" className={styles.signInButton} onClick={onCancel}>{t.cancel}</button>

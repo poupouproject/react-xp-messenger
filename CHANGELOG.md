@@ -2,6 +2,8 @@
 
 Les numéros de version sont attribués par la CI à chaque push sur `main` (`v0.1.N`, où N est le nombre de commits).
 
+La section « À venir » sert de notes à la prochaine release. Une fois la version publiée, renommer cette section avec son numéro et sa date, puis en ouvrir une nouvelle.
+
 ## À venir
 
 ### Ajouté
@@ -14,6 +16,7 @@ Les numéros de version sont attribués par la CI à chaque push sur `main` (`v0
 - Fenêtre de conversation : barre d'outils inclinée, panneaux arrondis, photos encadrées, gros bouton Rechercher. « Webcam » et « Audio » deviennent « Vidéo » et « Voix ».
 - `npm install` télécharge les émoticônes MSN sur la machine locale. Le téléchargement est sauté en CI et n'interrompt jamais l'installation.
 - Dépendances : Vite 8, TypeScript 6, React 19.3, Tailwind CSS 4.3 et plugins ESLint.
+- CI : les notes de release viennent de ce fichier, ou des titres de commits si rien de nouveau n'y est inscrit.
 
 ### Corrigé
 - Se déconnecter ou annuler arrête la lecture des fichiers en cours.

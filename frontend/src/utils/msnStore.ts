@@ -119,6 +119,8 @@ export const addLogFiles = (fileList: FileList | File[] | null) => {
 // pseudo and so "me" can be found by comparing files; one at a time to keep the UI responsive
 const loadAll = async (contacts: MsnContact[]) => {
     for (const contact of contacts) {
+        // Signed out or cancelled in the meantime
+        if (!snapshot.contacts.includes(contact)) return;
         await loadContact(contact);
         await new Promise((resolve) => setTimeout(resolve, 0));
     }
@@ -147,6 +149,7 @@ export const loadContact = async (contact: MsnContact) => {
     } catch (error) {
         state = { status: "error", message: (error instanceof Error) ? error.message : String(error) };
     }
+    if (!snapshot.contacts.includes(contact)) return;
     update({ ...snapshot, loads: { ...snapshot.loads, [contact.id]: state } });
 };
 

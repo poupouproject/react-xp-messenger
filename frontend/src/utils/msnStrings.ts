@@ -70,6 +70,7 @@ export const t = {
     pickConversation: "Conversation introuvable : rouvrez l'historique.",
     loadingFile: "Lecture du fichier…",
     online: "En ligne",
+    cancel: "Annuler",
     signingIn: "Connexion en cours…",
     signInProgress: (done: number, total: number) => `Lecture de l'historique : ${done} / ${total}`,
     folderHint: "Le dossier « Historique » de MSN (Mes documents\\Mes fichiers reçus\\…\\Historique)",

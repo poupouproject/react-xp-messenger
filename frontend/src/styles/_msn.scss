@@ -75,9 +75,44 @@ $msn-link: #0a3a8c;
     color: #1c2a4a;
 }
 
-// Blue band at the top of the sign-in window and of the contact list
-@mixin msn-header-band {
-    background: linear-gradient(#f4f9ff, #c3d9f6 45%, #a9c8f0 50%, #cfe1f8);
-    border-bottom: 0.1rem solid $msn-panel-border;
+// Thin line at the top of the sign-in window and of the contact list: round
+// chevron, emblem, name
+@mixin msn-brand-line {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     color: #1d3f86;
+    font-size: 1.2rem;
+}
+
+// Round button with two chevrons, up and down
+@mixin msn-chevron-button {
+    position: relative;
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 0.1rem solid #8c9dbd;
+    border-radius: 50%;
+    background: linear-gradient(#fff, #d6e1f3);
+
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        left: 0.45rem;
+        width: 0.4rem;
+        height: 0.4rem;
+        border: solid #4a6a9f;
+        border-width: 0 0.12rem 0.12rem 0;
+    }
+
+    &::before {
+        top: 0.35rem;
+        transform: rotate(225deg);
+    }
+
+    &::after {
+        bottom: 0.35rem;
+        transform: rotate(45deg);
+    }
 }

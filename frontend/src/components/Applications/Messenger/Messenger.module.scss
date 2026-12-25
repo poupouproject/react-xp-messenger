@@ -16,41 +16,19 @@
 // ---- Profile header ---------------------------------------------------------
 
 .profile {
-    @include msn-header-band;
-    margin: -0.5rem -0.5rem 0;
-    padding: 0.6rem 1rem 0.8rem;
-    color: #000;
+    @include msn-panel;
+    flex-shrink: 0;
+    padding: 0.4rem 0.6rem 0.8rem;
+    background: linear-gradient(#ffffff, #f3f7fd 55%, #d5e1f4 85%, #eaf1fb);
 }
 
 .brand {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    @include msn-brand-line;
     margin-bottom: 0.4rem;
-    color: #1d3f86;
-    font-size: 1.2rem;
 }
 
-// Round chevron button at the top-left of the header
 .expand {
-    position: relative;
-    width: 1.4rem;
-    height: 1.4rem;
-    border: 0.1rem solid #8c9dbd;
-    border-radius: 50%;
-    background: linear-gradient(#fff, #d6e1f3);
-
-    &::after {
-        content: "";
-        position: absolute;
-        left: 0.35rem;
-        top: 0.3rem;
-        width: 0.4rem;
-        height: 0.4rem;
-        border-right: 0.15rem solid #4a6a9f;
-        border-bottom: 0.15rem solid #4a6a9f;
-        transform: rotate(45deg);
-    }
+    @include msn-chevron-button;
 }
 
 .profileRow {
@@ -76,12 +54,12 @@
 
         .ownerStatus {
             font-weight: normal;
-            color: #44597f;
+            color: #8896ae;
         }
     }
 
     em {
-        color: #44597f;
+        color: #8896ae;
         font-style: normal;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -107,6 +85,16 @@
     border-radius: 0.3rem;
 }
 
+// Small triangle after the status and the personal message
+.dropArrow {
+    display: inline-block;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+    border-left: 0.3rem solid transparent;
+    border-right: 0.3rem solid transparent;
+    border-top: 0.35rem solid #1b2a4a;
+}
+
 // ---- Contact list -----------------------------------------------------------
 
 .contactsPanel {
@@ -116,6 +104,8 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
+    // Bluish margin down the left side, the list itself is white
+    background: linear-gradient(90deg, #c9d8f0, #e6eefa 3.8rem, #ffffff 3.8rem);
 }
 
 // The big buddy icon that pokes out of the list's top-left corner
@@ -172,7 +162,7 @@
 .groups {
     width: 0;
     min-width: 100%;
-    padding: 0 0.2rem 0.4rem;
+    padding: 0 0.2rem 0.4rem 4rem;
     overflow: hidden;
 }
 
@@ -214,8 +204,8 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    width: calc(100% - 1.4rem);
-    margin: 0 0.4rem 0 1.4rem;
+    width: calc(100% - 0.8rem);
+    margin: 0 0.4rem;
     padding: 0.2rem 0.4rem;
     border: 0.1rem solid transparent;
     text-align: left;
@@ -262,7 +252,8 @@
     align-items: center;
     gap: 0.8rem;
     padding: 0.5rem 0.8rem;
-    background: linear-gradient(#fff, #e9f0fb);
+    flex-shrink: 0;
+    background: linear-gradient(#fff 70%, #e9f0fb);
 
     div {
         display: flex;

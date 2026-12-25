@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --ext .js,.ts,.jsx,.tsx --fix",
     "preview": "vite preview",
-    "emoticons": "node scripts/fetch-emoticons.mjs"
+    "emoticons": "node scripts/fetch-emoticons.mjs",
+    "postinstall": "node scripts/fetch-emoticons.mjs --postinstall"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

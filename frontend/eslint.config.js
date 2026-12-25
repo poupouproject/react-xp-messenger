@@ -12,11 +12,11 @@ export default defineConfig([
     files: ['**/*.{ts,tsx}'],
     plugins: {
       import: importPlugin,
+      'react-hooks': reactHooks,
     },
     extends: [
       js.configs.recommended,
       tseslint.configs.recommended,
-      reactHooks.configs['recommended-latest'],
       reactRefresh.configs.vite,
     ],
     languageOptions: {
@@ -24,6 +24,9 @@ export default defineConfig([
       globals: globals.browser,
     },
     rules: {
+      // The other rules of the plugin's v7 preset are for React Compiler, not used here
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
       'semi': ['error', 'always'],
       'indent': ['error', 4],
       'import/order': [

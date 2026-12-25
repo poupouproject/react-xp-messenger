@@ -16,9 +16,10 @@
 // ---- Profile header ---------------------------------------------------------
 
 .profile {
-    @include msn-panel;
-    background: linear-gradient(#fbfdff, #e3ecf9);
-    padding: 0.5rem 0.7rem 0.7rem;
+    @include msn-header-band;
+    margin: -0.5rem -0.5rem 0;
+    padding: 0.6rem 1rem 0.8rem;
+    color: #000;
 }
 
 .brand {
@@ -75,12 +76,12 @@
 
         .ownerStatus {
             font-weight: normal;
-            color: #8896ae;
+            color: #44597f;
         }
     }
 
     em {
-        color: #8896ae;
+        color: #44597f;
         font-style: normal;
         overflow: hidden;
         text-overflow: ellipsis;

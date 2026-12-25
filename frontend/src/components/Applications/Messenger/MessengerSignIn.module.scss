@@ -1,5 +1,7 @@
-// Signed-out window of MSN Messenger 7.5: "msn Messenger" header, big buddy
-// picture, a narrow left-aligned form in the middle, faded buddies filling the
+@use "../../../styles/msn" as *;
+
+// Signed-out window of MSN Messenger 7.5: blue header band, the two
+// characters, a narrow left-aligned form in the middle, faded buddies filling the
 // bottom right, links, then "Microsoft Passport Network".
 
 .signIn {
@@ -16,35 +18,81 @@
     color: #000;
 }
 
+// Same blue band as the header of the contact list
 .brand {
+    @include msn-header-band;
     align-self: stretch;
-    padding: 0.3rem 0.8rem;
-    color: #7d8597;
-    font: bold 1.2rem Tahoma, sans-serif;
-}
-
-.wordmark {
-    color: #8a93a6;
-    font: italic bold 1.6rem/1 Arial, sans-serif;
-    letter-spacing: -0.05rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.6rem 1rem;
+    font-size: 1.6rem;
 }
 
 .logoFrame {
     position: relative;
+    flex-shrink: 0;
     width: 9.6rem;
     height: 9.6rem;
-    margin-top: 0.6rem;
-    padding: 0.4rem;
+    margin-top: 1rem;
     border: 0.1rem solid #6d7f9f;
     border-radius: 0.9rem;
     background: linear-gradient(#ffffff, #dfe7f5);
     box-shadow: inset 0 0 0 0.2rem #fff;
+    perspective: 30rem;
 }
 
-.logo {
-    display: block;
-    width: 100%;
-    height: 100%;
+// The two characters stand on a turntable seen from the front: it turns on its
+// vertical axis and each one turns back by as much, so they always face us and
+// pass in front of one another.
+.carousel {
+    --rest: -28deg;
+
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: rotateY(var(--rest));
+
+    span {
+        position: absolute;
+        left: calc(50% - 2.3rem);
+        top: 1.4rem;
+        width: 4.6rem;
+        transform: translateX(var(--side)) rotateY(calc(-1 * var(--rest)));
+
+        &:first-child { --side: 2rem; }
+        &:last-child { --side: -2rem; }
+    }
+
+    svg {
+        display: block;
+        width: 100%;
+    }
+
+    &[data-spinning="true"] {
+        animation: turntable 1.8s linear infinite;
+
+        span {
+            animation: face-front 1.8s linear infinite;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &[data-spinning="true"],
+        &[data-spinning="true"] span {
+            animation: none;
+        }
+    }
+}
+
+@keyframes turntable {
+    from { transform: rotateY(var(--rest)); }
+    to { transform: rotateY(calc(var(--rest) + 360deg)); }
+}
+
+@keyframes face-front {
+    from { transform: translateX(var(--side)) rotateY(calc(-1 * var(--rest))); }
+    to { transform: translateX(var(--side)) rotateY(calc(-1 * var(--rest) - 360deg)); }
 }
 
 // Narrow column, left-aligned, centred in the window
@@ -215,14 +263,18 @@
     text-decoration: none !important;
 }
 
-// Big faded buddies filling the bottom right corner
+// Big faded characters filling the bottom right corner
 .watermark {
     position: absolute;
-    right: -3rem;
+    right: -2rem;
     bottom: 1.6rem;
-    width: 23rem;
-    height: 23rem;
+    display: flex;
     pointer-events: none;
+
+    svg {
+        width: 12rem;
+        margin-left: -2rem;
+    }
 }
 
 .passport {

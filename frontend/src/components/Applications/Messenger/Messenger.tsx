@@ -16,6 +16,9 @@ import type { MsnContact } from "../../../utils/msnStore";
 import type { WindowMenuDef } from "../../WindowMenu/WindowMenu";
 import type { ChangeEvent, DragEvent } from "react";
 
+// Reading a few files takes no time: keep "Connexion en cours" long enough to see it
+const MIN_SIGN_IN_MS = 2500;
+
 interface MessengerProps {
     id?: string | number;
 }
@@ -34,6 +37,20 @@ const Messenger = ({ id }: MessengerProps) => {
     const [filter, setFilter] = useState("");
     const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
     const [isDragging, setIsDragging] = useState(false);
+
+    const [connecting, setConnecting] = useState(false);
+
+    useEffect(() => {
+        if (!connecting) return;
+        const timer = setTimeout(() => setConnecting(false), MIN_SIGN_IN_MS);
+        return () => clearTimeout(timer);
+    }, [connecting]);
+
+    // Every way of picking files goes through here; only the first one signs in
+    const openLogs = (files: FileList | File[] | null) => {
+        if (!contacts.length) setConnecting(true);
+        addLogFiles(files);
+    };
 
     useEffect(() => {
         // Not part of the React/TS input typings
@@ -80,14 +97,14 @@ const Messenger = ({ id }: MessengerProps) => {
     };
 
     const onInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-        addLogFiles(event.target.files);
+        openLogs(event.target.files);
         event.target.value = "";
     };
 
     const onDrop = (event: DragEvent<HTMLDivElement>) => {
         event.preventDefault();
         setIsDragging(false);
-        addLogFiles(event.dataTransfer.files);
+        openLogs(event.dataTransfer.files);
     };
 
     const pickFolder = () => folderInputRef.current?.click();
@@ -95,7 +112,7 @@ const Messenger = ({ id }: MessengerProps) => {
 
     // Signed out until history is chosen, "signing in" while the files are read
     const pending = contacts.filter((contact) => !loads[contact.id] || loads[contact.id].status === "loading").length;
-    const phase = !contacts.length ? "signedOut" : pending ? "signingIn" : "signedIn";
+    const phase = !contacts.length ? "signedOut" : (pending || connecting) ? "signingIn" : "signedIn";
     const ownerNick = ownerNickname(store);
 
     const menus: WindowMenuDef[] = [
@@ -126,7 +143,7 @@ const Messenger = ({ id }: MessengerProps) => {
             <input ref={filesInputRef} type="file" accept=".xml,text/xml" multiple hidden onChange={onInputChange} />
 
             {phase !== "signedIn" ? (
-                <MessengerSignIn progress={phase === "signingIn" ? { done: contacts.length - pending, total: contacts.length } : null} onSignIn={addLogFiles} />
+                <MessengerSignIn progress={phase === "signingIn" ? { done: contacts.length - pending, total: contacts.length } : null} onSignIn={openLogs} />
             ) : (
                 <div className={styles.body}>
                     <section className={styles.profile}>

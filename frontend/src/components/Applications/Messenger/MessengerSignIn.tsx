@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createDemoFiles } from "../../../data/msnDemo";
 import { t } from "../../../utils/msnStrings";
-import { BuddyLogo, FlagIcon, PassportIcon } from "../../Msn/MsnIcons";
+import { BuddyFigure, PassportIcon } from "../../Msn/MsnIcons";
 import styles from "./MessengerSignIn.module.scss";
 import type { ChangeEvent } from "react";
 
@@ -50,10 +50,18 @@ const MessengerSignIn = ({ progress, onSignIn }: MessengerSignInProps) => {
 
     return (
         <div className={styles.signIn}>
-            <header className={styles.brand}><span className={styles.wordmark}>msn<FlagIcon /></span> Messenger</header>
-            <BuddyLogo className={styles.watermark} faded />
+            <header className={styles.brand}>
+                <img src="/icon__msn--large.png" width={30} height={30} alt="" />
+                <strong>{t.appName}</strong>
+            </header>
+            <div className={styles.watermark}><BuddyFigure tone="plum" faded /><BuddyFigure tone="apricot" faded /></div>
 
-            <div className={styles.logoFrame}><BuddyLogo className={styles.logo} spinning={!!progress} /></div>
+            <div className={styles.logoFrame}>
+                <div className={styles.carousel} data-spinning={!!progress}>
+                    <span><BuddyFigure tone="plum" /></span>
+                    <span><BuddyFigure tone="apricot" /></span>
+                </div>
+            </div>
 
             {progress ? (
                 <div className={styles.column}>

@@ -19,9 +19,14 @@ Les fichiers sont lus uniquement dans le navigateur : rien n'est envoyé ni enre
 
 Les 76 émoticônes d'origine sont © Microsoft : elles ne sont **pas** dans ce dépôt. `npm install` les télécharge sur ta machine (ou `npm run emoticons` pour recommencer), dans `frontend/public/emoticons/` (ignoré par git) depuis [bernzrdo/msn-emoticons](https://github.com/bernzrdo/msn-emoticons). En CI, le téléchargement est sauté : les versions publiées ne les contiennent pas. Sans elles, l'app affiche les dessins originaux du projet (`frontend/src/components/Msn/OriginalEmoticon.tsx`, les 76 émoticônes). La table des raccourcis est dans `frontend/src/data/msnEmoticons.json`.
 
+## Flipper Boréal
+
+Un flipper original, sur le bureau et dans Démarrer → Jeux. Maintenir puis relâcher Espace pour lancer la bille, ← → pour les flippers, P pour la pause, F2 pour une nouvelle partie. À la souris ou au doigt : maintenir pour lancer, puis chaque moitié de la table actionne son flipper.
+
 ## Fichiers ajoutés
 
 - `frontend/src/utils/msnLog.ts` — décodage (UTF-8 / UTF-16 / Windows-1252), parseur XML, réparation des logs tronqués, recherche
 - `frontend/src/components/Applications/Messenger/` — la fenêtre liste de contacts
 - `frontend/src/components/Applications/MessengerChat/` — une fenêtre de conversation (une par contact)
+- `frontend/src/components/Applications/FlipperBoreal/` — le flipper : règles et physique (`engine.ts`), dessin (`draw.ts`), sons (`sounds.ts`)
 - `frontend/src/utils/msnStore.ts` — état partagé en mémoire (contacts, fichiers analysés)

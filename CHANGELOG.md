@@ -9,6 +9,7 @@ La section « À venir » sert de notes à la prochaine release. Une fois la ver
 ### Ajouté
 - 76 émoticônes originales, dessinées pour ce projet. Elles s'affichent quand les images MSN téléchargées sont absentes, comme dans les versions publiées.
 - Bouton **Annuler** pendant la connexion.
+- **Flipper Boréal**, un jeu de flipper original (bureau et Démarrer → Jeux) : trois billes, multiplicateur, record mémorisé, clavier, souris ou écran tactile.
 
 ### Modifié
 - Fenêtre de connexion proche de MSN 7.5 : en-tête fin avec chevron, formulaire qui reste visible pendant la connexion, deux petits bonshommes qui tournent. « Connexion en cours… » dure au moins 2,5 secondes.

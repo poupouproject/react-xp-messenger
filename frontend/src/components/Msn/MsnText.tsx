@@ -2,6 +2,7 @@ import { useState } from "react";
 import { EMOTICON_PATTERN, emoticonByCode } from "../../utils/msnEmoticons";
 import { parsePlusCodes } from "../../utils/msnPlus";
 import styles from "./MsnText.module.scss";
+import { OriginalEmoticon } from "./OriginalEmoticon";
 import type { MsnEmoticon } from "../../utils/msnEmoticons";
 import type { ReactNode } from "react";
 
@@ -28,7 +29,10 @@ const highlight = (text: string, query: string): ReactNode => {
 const Emoticon = ({ emoticon, code }: { emoticon: MsnEmoticon; code: string }) => {
     const [isMissing, setIsMissing] = useState(false);
 
-    if (isMissing) return <span className={styles.emoji} title={code}>{emoticon.emoji ?? code}</span>;
+    if (isMissing) {
+        const emoji = <span className={styles.emoji} title={code}>{emoticon.emoji ?? code}</span>;
+        return <OriginalEmoticon file={emoticon.file} label={`${emoticon.name} ${code}`} className={styles.emoticon} fallback={emoji} />;
+    }
     return <img className={styles.emoticon} src={`/emoticons/${emoticon.file}.png`} alt={code} title={`${emoticon.name} ${code}`} onError={() => setIsMissing(true)} />;
 };
 

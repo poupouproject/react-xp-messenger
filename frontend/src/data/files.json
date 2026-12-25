@@ -57,6 +57,13 @@
             }
         ],
         [
+            "flipperBoreal",
+            {
+                "top": 535,
+                "left": 5
+            }
+        ],
+        [
             "recycleBin",
             {
                 "bottom": 5,

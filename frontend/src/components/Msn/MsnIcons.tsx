@@ -160,16 +160,6 @@ export const FormatIcon = ({ name }: { name: FormatIconName }) => (
     <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style={{ display: "block" }}>{FORMAT_ICONS[name]}</svg>
 );
 
-// Four-colour flag after the "msn" wordmark
-export const FlagIcon = () => (
-    <svg width="14" height="13" viewBox="0 0 14 13" aria-hidden="true" style={{ display: "inline-block", verticalAlign: "top" }}>
-        <path d="M1 3c1.5-1.2 3-1.2 4.5 0L5 7C3.5 5.8 2 5.8.5 7z" fill="#e8402a" />
-        <path d="M6 3c1.5 1.2 3 1.2 4.5 0L10 7c-1.5 1.2-3 1.2-4.5 0z" fill="#4caf3a" />
-        <path d="M.5 7.5c1.5-1.2 3-1.2 4.5 0L4.5 11.5C3 10.3 1.5 10.3 0 11.5z" fill="#2f7fd8" />
-        <path d="M5.5 7.5c1.5 1.2 3 1.2 4.5 0l-.5 4c-1.5 1.2-3 1.2-4.5 0z" fill="#f5b819" />
-    </svg>
-);
-
 // Two Messenger buddies, green in front of blue (original drawing). Spins
 // gently while "signing in"; "faded" is the pale version filling the corner
 // of the sign-in window.

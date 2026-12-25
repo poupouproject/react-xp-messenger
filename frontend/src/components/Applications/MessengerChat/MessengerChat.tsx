@@ -6,7 +6,7 @@ import { lastSentNicks, nickAt, nickHistory, searchMsnLog } from "../../../utils
 import { stripPlusCodes } from "../../../utils/msnPlus";
 import { loadContact, ownerSideOf, toggleOwnerSwap, useMsnStore } from "../../../utils/msnStore";
 import { t } from "../../../utils/msnStrings";
-import { ConversationIcon, DefaultAvatar, FlagIcon, FormatIcon, InfoIcon } from "../../Msn/MsnIcons";
+import { ConversationIcon, DefaultAvatar, FormatIcon, InfoIcon } from "../../Msn/MsnIcons";
 import MsnText from "../../Msn/MsnText";
 import WindowMenu from "../../WindowMenu/WindowMenu";
 import XPScrollbars from "../../XPScrollbars/XPScrollbars";
@@ -63,7 +63,7 @@ const lastMessageOf = (session: MsnSession): MsnEvent | null => {
 };
 
 const CONVERSATION_TOOLS: [ConversationIconName, string][] = [
-    ["invite", "Inviter"], ["files", "Envoyer des fichiers"], ["webcam", "Webcam"], ["audio", "Audio"], ["activities", "Activités"], ["games", "Jeux"],
+    ["invite", "Inviter"], ["files", "Envoyer des fichiers"], ["webcam", "Vidéo"], ["audio", "Voix"], ["activities", "Activités"], ["games", "Jeux"],
 ];
 
 const FORMAT_TOOLS: [FormatIconName, string, boolean][] = [
@@ -286,10 +286,13 @@ const MessengerChat = ({ id, content }: MessengerChatProps) => {
 
             {/* Period toolbar: decoration, nothing to invite or send in an archive */}
             <div className={styles.toolbar}>
-                {CONVERSATION_TOOLS.map(([icon, label]) => (
-                    <span key={icon} className={styles.tool} title={t.unavailable}><ConversationIcon name={icon} /><span>{label}</span></span>
-                ))}
-                <span className={styles.brand}>msn<FlagIcon /></span>
+                <div className={styles.shelf}>
+                    <span className={styles.expand} />
+                    {CONVERSATION_TOOLS.map(([icon, label]) => (
+                        <span key={icon} className={styles.tool} title={t.unavailable}><ConversationIcon name={icon} /><span>{label}</span></span>
+                    ))}
+                </div>
+                <span className={styles.brand}><img src="/icon__msn--large.png" width={20} height={20} alt="" />{t.appName}</span>
             </div>
 
             <div className={styles.body}>
@@ -384,6 +387,7 @@ const MessengerChat = ({ id, content }: MessengerChatProps) => {
                             />
                             <button type="button" className={styles.sendButton} disabled={!isSearching} onClick={() => setIsHitsOpen(true)}>{t.toolSearch}</button>
                         </div>
+                        <div className={styles.composeTabs} aria-hidden="true"><span>A</span></div>
                     </div>
                 </div>
 

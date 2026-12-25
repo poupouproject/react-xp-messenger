@@ -16,6 +16,9 @@ import type { MsnContact } from "../../../utils/msnStore";
 import type { WindowMenuDef } from "../../WindowMenu/WindowMenu";
 import type { ChangeEvent, DragEvent } from "react";
 
+// Reading a few files takes no time: keep "Connexion en cours" long enough to see it
+const MIN_SIGN_IN_MS = 2500;
+
 interface MessengerProps {
     id?: string | number;
 }
@@ -34,6 +37,20 @@ const Messenger = ({ id }: MessengerProps) => {
     const [filter, setFilter] = useState("");
     const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
     const [isDragging, setIsDragging] = useState(false);
+
+    const [connecting, setConnecting] = useState(false);
+
+    useEffect(() => {
+        if (!connecting) return;
+        const timer = setTimeout(() => setConnecting(false), MIN_SIGN_IN_MS);
+        return () => clearTimeout(timer);
+    }, [connecting]);
+
+    // Every way of picking files goes through here; only the first one signs in
+    const openLogs = (files: FileList | File[] | null) => {
+        if (!contacts.length) setConnecting(true);
+        addLogFiles(files);
+    };
 
     useEffect(() => {
         // Not part of the React/TS input typings
@@ -79,15 +96,22 @@ const Messenger = ({ id }: MessengerProps) => {
         dispatch({ type: "SET_CURRENT_WINDOWS", payload: updateCurrentActiveWindow(conversation.id, updated) });
     };
 
+    const signOut = () => {
+        clearLogs();
+        setConnecting(false);
+        setSelectedId(null);
+        setFilter("");
+    };
+
     const onInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-        addLogFiles(event.target.files);
+        openLogs(event.target.files);
         event.target.value = "";
     };
 
     const onDrop = (event: DragEvent<HTMLDivElement>) => {
         event.preventDefault();
         setIsDragging(false);
-        addLogFiles(event.dataTransfer.files);
+        openLogs(event.dataTransfer.files);
     };
 
     const pickFolder = () => folderInputRef.current?.click();
@@ -95,7 +119,7 @@ const Messenger = ({ id }: MessengerProps) => {
 
     // Signed out until history is chosen, "signing in" while the files are read
     const pending = contacts.filter((contact) => !loads[contact.id] || loads[contact.id].status === "loading").length;
-    const phase = !contacts.length ? "signedOut" : pending ? "signingIn" : "signedIn";
+    const phase = !contacts.length ? "signedOut" : (pending || connecting) ? "signingIn" : "signedIn";
     const ownerNick = ownerNickname(store);
 
     const menus: WindowMenuDef[] = [
@@ -103,7 +127,7 @@ const Messenger = ({ id }: MessengerProps) => {
             ...(phase === "signedOut" ? [{ label: t.signIn, onClick: pickFolder }] : [{ label: t.openFolder, onClick: pickFolder }]),
             { label: t.openFiles, onClick: pickFiles },
             { separator: true },
-            { label: t.close, onClick: () => { clearLogs(); setSelectedId(null); setFilter(""); }, disabled: phase !== "signedIn" },
+            { label: t.close, onClick: signOut, disabled: phase !== "signedIn" },
             { separator: true },
             { label: t.exit, onClick: () => { if (id !== undefined) closeWindow(id, currentWindows, dispatch); } },
         ] },
@@ -126,7 +150,7 @@ const Messenger = ({ id }: MessengerProps) => {
             <input ref={filesInputRef} type="file" accept=".xml,text/xml" multiple hidden onChange={onInputChange} />
 
             {phase !== "signedIn" ? (
-                <MessengerSignIn progress={phase === "signingIn" ? { done: contacts.length - pending, total: contacts.length } : null} onSignIn={addLogFiles} />
+                <MessengerSignIn progress={phase === "signingIn" ? { done: contacts.length - pending, total: contacts.length } : null} onSignIn={openLogs} onCancel={signOut} />
             ) : (
                 <div className={styles.body}>
                     <section className={styles.profile}>
@@ -138,8 +162,8 @@ const Messenger = ({ id }: MessengerProps) => {
                         <div className={styles.profileRow}>
                             <div className={styles.avatarFrame}><DefaultAvatar hue={210} className={styles.avatarImage} /></div>
                             <div className={styles.profileText}>
-                                <strong title={ownerNick ? stripPlusCodes(ownerNick) : undefined}>{ownerNick ? <MsnText text={ownerNick} /> : t.ownerName} <span className={styles.ownerStatus}>({t.online})</span></strong>
-                                <em>{t.ownerMessage}</em>
+                                <strong title={ownerNick ? stripPlusCodes(ownerNick) : undefined}>{ownerNick ? <MsnText text={ownerNick} /> : t.ownerName} <span className={styles.ownerStatus}>({t.online})</span><span className={styles.dropArrow} /></strong>
+                                <em>{t.ownerMessage}<span className={styles.dropArrow} /></em>
                             </div>
                         </div>
                     </section>

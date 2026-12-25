@@ -271,5 +271,14 @@
         "component": "Solitaire",
         "height": 400,
         "width": 500
+    },
+    "flipperBoreal": {
+        "title": "Flipper Boréal",
+        "iconLarge": "/icon__flipper_boreal--large.svg",
+        "component": "FlipperBoreal",
+        "height": 640,
+        "width": 350,
+        "top": 15,
+        "left": 180
     }
 }

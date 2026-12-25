@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createDemoFiles } from "../../../data/msnDemo";
 import { t } from "../../../utils/msnStrings";
-import { BuddyLogo, FlagIcon, PassportIcon } from "../../Msn/MsnIcons";
+import { Buddy, BuddyLogo, PassportIcon } from "../../Msn/MsnIcons";
 import styles from "./MessengerSignIn.module.scss";
 import type { ChangeEvent } from "react";
 
@@ -9,6 +9,7 @@ interface MessengerSignInProps {
     // Files being read: null on the sign-in form, else progress of the "connection"
     progress: { done: number; total: number } | null;
     onSignIn: (files: File[]) => void;
+    onCancel: () => void;
 }
 
 const XML_FILE = /\.xml$/i;
@@ -22,7 +23,7 @@ const describe = (files: File[], folder: boolean) => {
 
 // The signed-out window of MSN Messenger 7.5, with the address and password
 // boxes replaced by the two ways of picking a history: a folder or .xml files.
-const MessengerSignIn = ({ progress, onSignIn }: MessengerSignInProps) => {
+const MessengerSignIn = ({ progress, onSignIn, onCancel }: MessengerSignInProps) => {
     const folderRef = useRef<HTMLInputElement | null>(null);
     const filesRef = useRef<HTMLInputElement | null>(null);
     const [folderFiles, setFolderFiles] = useState<File[]>([]);
@@ -50,19 +51,17 @@ const MessengerSignIn = ({ progress, onSignIn }: MessengerSignInProps) => {
 
     return (
         <div className={styles.signIn}>
-            <header className={styles.brand}><span className={styles.wordmark}>msn<FlagIcon /></span> Messenger</header>
+            <header className={styles.brand}>
+                <span className={styles.expand} />
+                <img src="/icon__msn--large.png" width={20} height={20} alt="" />
+                <strong>{t.appName}</strong>
+            </header>
             <BuddyLogo className={styles.watermark} faded />
 
-            <div className={styles.logoFrame}><BuddyLogo className={styles.logo} spinning={!!progress} /></div>
+            <div className={styles.logoFrame}><BuddyLogo /></div>
 
-            {progress ? (
-                <div className={styles.column}>
-                    <p className={styles.connecting}>{t.signingIn}</p>
-                    <p>{t.signInProgress(progress.done, progress.total)}</p>
-                    <div className={styles.progressBar}><span style={{ width: `${(progress.total ? progress.done / progress.total : 0) * 100}%` }} /></div>
-                </div>
-            ) : (
-                <form className={styles.column} onSubmit={(event) => { event.preventDefault(); signIn(); }}>
+            <form className={styles.column} onSubmit={(event) => { event.preventDefault(); signIn(); }}>
+                <fieldset disabled={!!progress}>
                     <input ref={folderRef} type="file" multiple hidden onChange={onPick(setFolderFiles)} />
                     <input ref={filesRef} type="file" accept=".xml,text/xml" multiple hidden onChange={onPick(setXmlFiles)} />
 
@@ -77,16 +76,33 @@ const MessengerSignIn = ({ progress, onSignIn }: MessengerSignInProps) => {
 
                     <p className={styles.status}>Sta<u>t</u>ut :&nbsp;&nbsp;{t.online}<span className={styles.dropArrow} /></p>
 
-                    <label className={styles.check}><input type="checkbox" checked={checks.remember} onChange={toggle("remember")} /><span>Se souvenir de <u>m</u>oi</span></label>
-                    <label className={styles.check}><input type="checkbox" checked={checks.history} onChange={toggle("history")} /><span><u>M</u>émoriser mon historique</span></label>
-                    <label className={styles.check}><input type="checkbox" checked={checks.auto} onChange={toggle("auto")} /><span>Me co<u>n</u>necter automatiquement</span></label>
+                    {!progress && (
+                        <>
+                            <label className={styles.check}><input type="checkbox" checked={checks.remember} onChange={toggle("remember")} /><span>Se souvenir de <u>m</u>oi</span></label>
+                            <label className={styles.check}><input type="checkbox" checked={checks.history} onChange={toggle("history")} /><span><u>M</u>émoriser mon historique</span></label>
+                            <label className={styles.check}><input type="checkbox" checked={checks.auto} onChange={toggle("auto")} /><span>Me co<u>n</u>necter automatiquement</span></label>
+                        </>
+                    )}
+                </fieldset>
 
-                    <button type="submit" className={styles.signInButton}><u>C</u>onnexion</button>
-                </form>
-            )}
+                {progress ? (
+                    <>
+                        <div className={styles.connecting} role="status" title={t.signInProgress(progress.done, progress.total)}>
+                            {t.signingIn}
+                            <div className={styles.carousel}>
+                                <span><Buddy /></span>
+                                <span><Buddy /></span>
+                            </div>
+                        </div>
+                        <button key="cancel" type="button" className={styles.signInButton} onClick={onCancel}>{t.cancel}</button>
+                    </>
+                ) : (
+                    <button key="submit" type="submit" className={styles.signInButton}><u>C</u>onnexion</button>
+                )}
+            </form>
 
             <div className={styles.links}>
-                <button type="button" className={styles.demoLink} onClick={() => onSignIn(createDemoFiles())} title={t.demoHint}>{t.demo}</button>
+                <button type="button" className={styles.demoLink} disabled={!!progress} onClick={() => onSignIn(createDemoFiles())} title={t.demoHint}>{t.demo}</button>
                 <span title={t.unavailable}>Vous avez oublié votre mot de passe ?</span>
                 <span className={styles.linkRow}>
                     <span title={t.unavailable}>État du service</span>

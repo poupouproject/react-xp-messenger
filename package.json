@@ -1,9 +1,9 @@
 {
   "devDependencies": {
-    "sass-embedded": "^1.97.2"
+    "sass-embedded": "^1.109.0"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.1.18",
+    "@tailwindcss/vite": "^4.3.5",
     "tailwindcss": "^4.1.18"
   }
 }
